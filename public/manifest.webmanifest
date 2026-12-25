@@ -1,0 +1,17 @@
+{
+  "name": "Musings — Beat Lab & Hinglish Freestyle Studio",
+  "short_name": "Musings",
+  "description": "Build hip-hop beats, play studio keys, learn drum pockets, and freestyle with a Hinglish rhyme generator.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#141311",
+  "theme_color": "#141311",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
