@@ -727,6 +727,12 @@ fame | e-m | shohrat | फ़ेम
 flame | e-m | aag | फ़्लेम
 shame | e-m | sharam | शेम
 name | e-m | naam | नेम
+same | e-m | ek jaisa | सेम
+claim | e-m | haq jataana | क्लेम
+frame | e-m | border of a photo | फ़्रेम
+train | e-n | rail gaadi | ट्रेन
+brain | e-n | dimaag | ब्रेन
+pain | e-n | dard | पेन
 fake | e-k | nakli | फ़ेक
 break | e-k | rest, or drum solo | ब्रेक
 snake | e-k | saanp | स्नेक
@@ -769,6 +775,8 @@ patrol | a.o-l | police on the round | पेट्रोल
 rose | o-z | gulaab | रोज़
 pose | o-z | for the camera | पोज़
 nose | o-z | naak | नोज़
+close | o-z | shut it | क्लोज़
+those | o-z | woh sab | दोज़
 phone | o-n | always at 5% | फ़ोन
 zone | o-n | in it | ज़ोन
 throne | o-n | gaddi | थ्रोन
@@ -921,6 +929,11 @@ rok | o-k | stop | रोक
 thok | o-k | hit it | ठोक
 hosh | o-sh | senses | होश
 josh | o-sh | energy | जोश
+dosh | o-sh | fault | दोष
+khamosh | aa.o-sh | silent | ख़ामोश
+madhosh | a.o-sh | lost in it | मदहोश
+behosh | e.o-sh | knocked out | बेहोश
+den | e-n | gift | देन
 roz | o-z | every day | रोज़
 sab | a-b | everyone | सब
 rab | a-b | God | रब
