@@ -2,9 +2,9 @@
 
 ## Ready beats
 
-Nine ready beats are recordings by JMHBM (Beat Mekanik), from https://freemusicarchive.org/music/beat-mekanik/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Each was cut into a loop of 16 or 32 bars and set to the same loudness. Titles, pages, speeds and lengths are in `src/music/loops.ts`; the files are in `public/sounds/loops/`.
+Nine ready beats are recordings by JMHBM (Beat Mekanik), from https://freemusicarchive.org/music/beat-mekanik/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Each was cut into a loop of 12 to 32 bars and set to the same loudness. Titles, pages, speeds and lengths are in `src/music/loops.ts`; the files are in `public/sounds/loops/`.
 
-Bandra Westside was composed for this app. No song is sampled in it.
+Bandra Westside, Juhu Lowrider and Worli Showdown were composed for this app. No song is sampled in them.
 
 ## Instruments and drums
 

@@ -45,7 +45,7 @@ export type Chord = z.infer<typeof ChordSchema>;
 export const ModeSchema = z.enum(['major', 'minor', 'harmonic', 'dorian', 'phrygian', 'hijaz']);
 export type Mode = z.infer<typeof ModeSchema>;
 
-export const RECORDS = ['cassette', 'talkies', 'westside', 'nashik', 'carter', 'karwaan'] as const;
+export const RECORDS = ['cassette', 'talkies', 'westside', 'nashik', 'carter', 'karwaan', 'lowrider', 'showdown'] as const;
 export type RecordId = (typeof RECORDS)[number];
 /** The speed each record was made at. It is cut into quarter notes, so it can follow any tempo. */
 export const RECORD_BPM: Record<RecordId, number> = {
@@ -55,6 +55,8 @@ export const RECORD_BPM: Record<RecordId, number> = {
   nashik: 92,
   carter: 84,
   karwaan: 78,
+  lowrider: 96,
+  showdown: 90,
 };
 
 /**
