@@ -31,6 +31,9 @@ export const VowelSoundSchema = z.enum([
 ]);
 export type VowelSound = z.infer<typeof VowelSoundSchema>;
 
+export const WordKindSchema = z.enum(['word', 'phrase', 'verb', 'echo', 'name']);
+export type WordKind = z.infer<typeof WordKindSchema>;
+
 export const RhymeWordSchema = z.object({
   id: z.string(),
   word: z.string().min(1).max(36),
@@ -45,6 +48,9 @@ export const RhymeWordSchema = z.object({
   themes: z.array(WordThemeSchema).min(1),
   clean: z.boolean().default(true),
   isCustom: z.boolean().optional(),
+  /** Vowels by syllable, then the closing consonant: "a.aa.a-t" for adaalat. */
+  sounds: z.string().optional(),
+  kind: WordKindSchema.optional(),
 });
 export type RhymeWord = z.infer<typeof RhymeWordSchema>;
 

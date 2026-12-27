@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hinglish rhyme tester</title>
+<meta name="claude:search" content="A Hinglish freestyle rhyme trainer. It shows a punchline word with three to eight rhyme suggestions, sorted into full, slant and half rhymes, and has rounds with a repeated line ending or opening, Hindi and English soundalikes, and a rhyme finder. Dark studio look with orange accents. Also a rhyme generator, rap practice tool or random word generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15120f;--deck:#1e1a16;--pad:#29241f;--ink:#f6efe2;--soft:#c0b5a4;--line:rgba(243,238,227,.16);--hot:#ff5a26;--mint:#2ed3b7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:24px 16px 56px}
+h1,h2,.word,.fix{font-family:'Space Grotesk',system-ui,sans-serif}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}h2{font-size:20px;margin:40px 0 8px}
+p{margin:0 0 12px;color:var(--soft);max-width:65ch}
+button,select,input[type=search]{font:inherit;color:var(--ink);background:var(--pad);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button{cursor:pointer}button:hover{background:#342d26}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[aria-pressed=true],[aria-selected=true]{border-color:var(--mint);color:var(--mint)}
+.go{background:var(--hot);color:#151412;border-color:var(--hot);font-weight:600}.go:hover{background:#ff7447}
+#sheet{background:var(--deck);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,32px);margin:16px 0;min-height:300px}
+#next{width:100%;min-height:56px;font-size:18px;margin-bottom:12px}
+details{margin-top:24px;border-top:1px solid var(--line)}summary{min-height:48px;padding:12px 0;cursor:pointer}details label{display:block;margin:14px 0 4px}details select{width:min(100%,340px)}#flag,details .row{margin-top:16px}
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bar small{flex:0 0 100%;color:var(--soft);font-size:14px}
+.word{font-weight:700;font-size:clamp(34px,8vw,56px);line-height:1.1;overflow-wrap:anywhere}
+.mid{font-size:clamp(24px,6vw,36px)}
+.punch{color:var(--hot)}.fix{color:var(--soft);font-size:clamp(20px,5vw,30px)}
+.blank{color:var(--soft);letter-spacing:.1em}
+.mean{color:var(--soft);font-size:15px}.deva{font-family:'Noto Sans Devanagari',sans-serif;color:var(--ink)}
+.chips{padding-top:16px;gap:14px 24px}.chips>div{font:500 clamp(20px,5vw,24px)/1.25 'Space Grotesk',system-ui,sans-serif}.chips small{display:block;font:14px/1.4 Inter,sans-serif;color:var(--soft)}
+label{color:var(--soft);font-size:15px}input[type=range]{accent-color:var(--hot);width:min(340px,100%);height:44px}
+#find{width:min(100%,340px)}#found{margin-top:12px;color:var(--soft);line-height:1.9}#found b{color:var(--ink);font-weight:600}
+</style></head><body><main>
+<h1>Hinglish rhyme tester</h1>
+<p>End line 1 on any suggestion, and line 2 on the orange word.</p>
+<div id="sheet" aria-live="polite"></div>
+<button class="go" id="next">New word</button>
+<div class="row" id="types" role="group" aria-label="Rhyme types"></div>
+<details><summary>More options</summary>
+<label for="mode">Round</label><select id="mode"></select>
+<label for="len">Syllables that must rhyme</label><select id="len"><option value="1">Any</option><option value="2">2 or more</option><option value="3">3 or more</option><option value="4">4 or more</option></select>
+<label for="secs">Next word</label><select id="secs"><option value="0">When I tap</option><option value="8">Every 8 seconds</option><option value="12">Every 12 seconds</option><option value="20">Every 20 seconds</option></select>
+<label for="mix">Hindi to English mix</label><input id="mix" type="range" min="0" max="100" value="50">
+<div class="row"><button id="hints" aria-pressed="true">Suggestions</button><button id="means" aria-pressed="false">Meanings</button><button id="deva" aria-pressed="false">Hindi script</button><button id="slang" aria-pressed="true">Slang</button></div>
+<label for="find">Find rhymes for a word</label><input id="find" type="search" list="bank" placeholder="bawaal" autocomplete="off"><datalist id="bank"></datalist><div id="found"></div>
+<button id="flag">Report bad rhyme</button>
+</details>
+<section id="reports" hidden><h2>Reported rhymes</h2><p>Copy these and paste them into the chat, and they can be fixed.</p><div id="replist"></div><div class="row"><button id="copy">Copy list</button><button id="clear">Clear list</button></div></section>
+</main><script>
+/*CODE*/
+</script></body></html>
