@@ -106,6 +106,9 @@ export function KeysScreen(props: KeysScreenProps) {
   const isRecording = recorder.state.status !== 'off';
   useEffect(() => onRecording(isRecording), [isRecording, onRecording]);
   useEffect(() => () => onRecording(false), [onRecording]);
+  // A take belongs to the beat it was played over.
+  const { cancel: cancelTake } = recorder;
+  useEffect(() => cancelTake, [original.id, cancelTake]);
 
   /** Runs `action` once the instruments are there. The first tap waits for them. */
   const withInstruments = async (action: () => void): Promise<void> => {

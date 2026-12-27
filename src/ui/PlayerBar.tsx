@@ -1,6 +1,4 @@
 import { useRef, type ReactNode } from 'react';
-import type { Beat } from '../music/beat.ts';
-import { keyOf } from '../music/theory.ts';
 import { usePlayer, usePlayerState } from '../state/hooks.ts';
 import { Button } from './controls.tsx';
 
@@ -21,27 +19,20 @@ function useTapTempo(onBpm: (bpm: number) => void, max: number): () => void {
 }
 
 interface PlayerBarProps {
-  name: string;
-  /** null for your own audio file, which has no known key. */
-  beat: Beat | null;
+  /** What is playing, usually with a way to change it. */
+  children: ReactNode;
   bpm: number;
   maxBpm: number;
   onBpm: (bpm: number) => void;
   onOpenStudio: (() => void) | null;
 }
 
-export function PlayerBar({ name, beat, bpm, maxBpm, onBpm, onOpenStudio }: PlayerBarProps) {
+export function PlayerBar({ children, bpm, maxBpm, onBpm, onOpenStudio }: PlayerBarProps) {
   const tap = useTapTempo(onBpm, maxBpm);
   return (
     <footer aria-label="Player" className="player-bar">
       <PlayButton play="Play" pause="Pause" />
-      <div className="player-now">
-        <b>{name}</b>
-        <span>
-          {beat?.chords ? `${keyOf(beat).name}, ` : ''}
-          {bpm} BPM
-        </span>
-      </div>
+      {children}
       {onOpenStudio && (
         <Button size="small" onClick={onOpenStudio}>
           Open in studio
@@ -77,10 +68,17 @@ function PlayButton({ play, pause }: { play: string; pause: string }) {
   );
 }
 
-export function PhonePlayerBar({ name, label = 'Play', children }: { name: ReactNode; label?: string; children?: ReactNode }) {
+interface PhonePlayerBarProps {
+  /** Shown above the buttons. */
+  top: ReactNode;
+  label?: string;
+  children?: ReactNode;
+}
+
+export function PhonePlayerBar({ top, label = 'Play', children }: PhonePlayerBarProps) {
   return (
     <footer aria-label="Player" className="phone-bar">
-      {typeof name === 'string' ? <span>{name}</span> : name}
+      {top}
       <div className="phone-buttons">
         <PlayButton play={label} pause="Pause" />
         {children}

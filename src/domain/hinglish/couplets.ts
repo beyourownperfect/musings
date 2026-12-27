@@ -243,6 +243,30 @@ export function alternateLanguages({ punchline, suggestions }: Couplet, count: n
   return words;
 }
 
+/**
+ * More words that go with a set of rhyming words: those that rhyme with the most
+ * of them come first, half Hindi and half English where the bank allows it.
+ */
+export function moreRhymes(words: readonly RhymeWord[], count: number, opts: RoundOptions): RhymeWord[] {
+  const { random = Math.random } = opts;
+  const usableWords = new Set(bankFor(opts));
+  const matches = new Map<RhymeWord, number>();
+  for (const word of words) {
+    for (const r of rhymesIn(usableWords, word, opts)) matches.set(r.word, (matches.get(r.word) ?? 0) + 1);
+  }
+  words.forEach((w) => matches.delete(w));
+  const ranked = [...matches]
+    .map(([word, hits]) => ({ word, rank: hits + random() * 0.5 }))
+    .sort((p, q) => q.rank - p.rank)
+    .map((m) => m.word);
+  const half = Math.ceil(count / 2);
+  const english = ranked.filter((w) => languageOf(w) === 'english');
+  const hindi = ranked.filter((w) => languageOf(w) === 'hindi');
+  const kept = new Set([...english.slice(0, half), ...hindi.slice(0, half)]);
+  for (const w of ranked) if (kept.size < count) kept.add(w);
+  return ranked.filter((w) => kept.has(w)).slice(0, count);
+}
+
 /** Words that do not sit well in a "___ chahiye" slot. */
 const NOT_THINGS = new Set(
   ('ho do so ro kho jo hum agar magar aur chal mil gin bin khil ban dhal jaag bhaag kaash some come ' +

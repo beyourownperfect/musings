@@ -8,13 +8,8 @@ export const PRACTICE_INFO: Record<Practice, { name: string; how: string; tip: s
   },
   move: {
     name: 'Move the rhyme',
-    how: 'The orange box moves after every 4 bars. Put your rhyme wherever it goes.',
+    how: 'The orange box moves after every 4 bars. Put your rhyme wherever it goes. The small words rhyme too, so use any of them.',
     tip: 'Same word, new spot in the bar. That is how one rhyme turns into many flows.',
-  },
-  words: {
-    name: 'Three words',
-    how: 'Friends give you three words. Fit each one into your turn.',
-    tip: 'Say what the word makes you picture. The rhyme can come after.',
   },
   hype: {
     name: 'Hype a friend',

@@ -10,11 +10,13 @@ interface BeatSwitcherProps {
   /** null while your own audio file plays. */
   currentId: string | null;
   name: string;
+  /** Small text under the name, such as the key and speed. */
+  detail: string;
   onPick: (id: string) => void;
 }
 
 /** Arrows step through the beats; the name opens the whole list. */
-export function BeatSwitcher({ beats, currentId, name, onPick }: BeatSwitcherProps) {
+export function BeatSwitcher({ beats, currentId, name, detail, onPick }: BeatSwitcherProps) {
   const [open, setOpen] = useState(false);
   const step = (by: 1 | -1): void => {
     const at = beats.findIndex((b) => b.id === currentId);
@@ -27,8 +29,8 @@ export function BeatSwitcher({ beats, currentId, name, onPick }: BeatSwitcherPro
         ‹
       </button>
       <button type="button" className="switcher-name" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>Beat</span>
         <b>{name}</b>
+        <span>{detail}</span>
       </button>
       <button type="button" className="arrow" aria-label="Next beat" onClick={() => step(1)}>
         ›

@@ -14,11 +14,11 @@ const LibrarySchema = z.object({
   bpm: z.number().min(60).max(100),
 });
 
-export const PRACTICES = ['setup', 'move', 'words', 'hype'] as const;
+/** In the order they are offered. The page always opens on the first, which is the easiest to start with. */
+export const PRACTICES = ['move', 'setup', 'hype'] as const;
 export type Practice = (typeof PRACTICES)[number];
 
 const FreestylePrefsSchema = z.object({
-  practice: z.enum(PRACTICES).default('setup'),
   types: z.array(z.enum(['full', 'slant', 'half'])).min(1).default(['full', 'slant', 'half']),
   /** Fewest syllables that must rhyme. */
   length: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
@@ -32,7 +32,6 @@ const FreestylePrefsSchema = z.object({
   wordSource: WordSourceModeSchema.default('dictionary'),
   cleanOnly: z.boolean().default(true),
   players: z.array(z.string().min(1).max(24)).min(1).max(8).default(['You']),
-  threeWords: z.array(z.string().max(16)).length(3).default(['chai', 'metro', 'cricket']),
 });
 export type FreestylePrefs = z.infer<typeof FreestylePrefsSchema>;
 

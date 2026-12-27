@@ -1043,11 +1043,6 @@ details[open] > * + * {
 .crowd.is-now {
   color: var(--amber);
 }
-.three-words {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
 .credits {
   max-width: 66ch;
   color: var(--faint);
@@ -1071,7 +1066,8 @@ details[open] > * + * {
   background: var(--raised);
 }
 .is-laptop .beat-switcher {
-  width: 290px;
+  flex: 0 0 290px;
+  background: #342e27;
 }
 .beat-switcher button {
   min-height: 48px;
@@ -1103,8 +1099,8 @@ details[open] > * + * {
 }
 .switcher-list {
   position: absolute;
-  top: calc(100% + 6px);
   right: 0;
+  bottom: calc(100% + 6px);
   left: 0;
   z-index: 8;
   display: flex;
@@ -1116,10 +1112,6 @@ details[open] > * + * {
   border-radius: 14px;
   background: var(--raised);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-}
-.is-phone .switcher-list {
-  top: auto;
-  bottom: calc(100% + 6px);
 }
 .switcher-list button {
   flex: none;
@@ -1180,4 +1172,30 @@ details[open] > * + * {
 }
 .is-laptop .metronome {
   flex: 1 1 100%;
+}
+
+/* ---------- move the rhyme ---------- */
+.more-rhymes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  justify-content: center;
+  max-width: 620px;
+  margin: 4px auto 14px;
+  color: var(--cream);
+  font-size: 20px;
+}
+.phone-move {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+.is-phone .pills[aria-label='Practice'] {
+  flex-wrap: nowrap;
+}
+.is-phone .pills[aria-label='Practice'] .pill {
+  flex: auto;
+  padding: 0 8px;
 }

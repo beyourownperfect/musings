@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { encodeWav } from '../../src/audio/exportWav.ts';
 import { stepSeconds } from '../../src/audio/sequencer.ts';
 import { fourBarTurn, RoundDeck, setupTurn } from '../../src/freestyle/rounds.ts';
+import { languageOf } from '../../src/domain/hinglish/language.ts';
+import { rhymeBetween } from '../../src/domain/hinglish/rhymes.ts';
 import { DEFAULT_FREESTYLE_SETTINGS } from '../../src/domain/hinglish/schema.ts';
 import { READY_BEATS } from '../../src/music/readyBeats.ts';
 import { createLibrary, currentBeat, libraryReducer, type LibraryAction } from '../../src/state/library.ts';
@@ -48,6 +50,19 @@ describe('freestyle turns', () => {
   it('gives four bars each in the other practices', () => {
     expect(fourBarTurn(3, 2)).toMatchObject({ player: 0, nextPlayer: 1, left: { count: 1 } });
     expect(fourBarTurn(4, 2).player).toBe(1);
+  });
+
+  it('gives four big words and more small ones that rhyme, in both languages', () => {
+    const deck = new RoundDeck({ settings: DEFAULT_FREESTYLE_SETTINGS, types: ['full', 'slant'] });
+    for (let i = 0; i < 60; i++) {
+      const { words, more } = deck.fourBarsAt(i)!;
+      expect(words).toHaveLength(4);
+      expect(more.length, words[0]!.word).toBeGreaterThanOrEqual(3);
+      expect(new Set([...words, ...more]).size).toBe(words.length + more.length);
+      expect(new Set([...words, ...more].map(languageOf)).size).toBe(2);
+      for (const w of more) expect(words.some((big) => rhymeBetween(big, w) !== null)).toBe(true);
+    }
+    expect(deck.fourBarsAt(3)).toBe(deck.fourBarsAt(3));
   });
 
   it('keeps a dealt round and does not repeat words soon', () => {

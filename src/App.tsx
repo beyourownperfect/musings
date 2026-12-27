@@ -6,6 +6,7 @@ import type { Beat } from './music/beat.ts';
 import { practiceBeat } from './music/practice.ts';
 import { READY_BEATS } from './music/readyBeats.ts';
 import { beatFromHash, beatToHash } from './music/shareLink.ts';
+import { keyOf } from './music/theory.ts';
 import { beatFromDraft, newDraft, type Draft } from './music/tutorial.ts';
 import { FreestyleScreen } from './screens/FreestyleScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
@@ -195,6 +196,17 @@ export function App() {
   const bpm = track?.bpm ?? playing.bpm;
   const mine = library.mine.map((b) => findBeat(library, b.id));
   const ready = READY_BEATS.map((b) => findBeat(library, b.id));
+  const name = track?.name ?? playing.name;
+  const detail = !track && playing.chords ? `${keyOf(playing).name}, ${bpm} BPM` : `${bpm} BPM`;
+  const switcher = (
+    <BeatSwitcher
+      beats={[...mine, ...ready]}
+      currentId={track ? null : library.currentId}
+      name={name}
+      detail={detail}
+      onPick={switchBeat}
+    />
+  );
   const tabs = isPhone ? PHONE_TABS : LAPTOP_TABS;
 
   return (
@@ -268,14 +280,7 @@ export function App() {
           {screen === 'freestyle' && (
             <FreestyleScreen
               isPhone={isPhone}
-              switcher={
-                <BeatSwitcher
-                  beats={[...mine, ...ready]}
-                  currentId={track ? null : library.currentId}
-                  name={track?.name ?? playing.name}
-                  onPick={switchBeat}
-                />
-              }
+              switcher={switcher}
               bpm={bpm}
               onBpm={setBpm}
               onToast={showToast}
@@ -286,18 +291,25 @@ export function App() {
         <PlayerMessage toast={toast} />
         {!isPhone && (
           <PlayerBar
-            name={track?.name ?? playing.name}
-            beat={track ? null : playing}
             bpm={bpm}
             onBpm={setBpm}
             maxBpm={track ? 180 : 100}
             onOpenStudio={screen === 'make' || screen === 'studio' || track ? null : () => go('studio')}
-          />
+          >
+            {/* While you make a beat, the player holds that beat. */}
+            {screen === 'make' ? (
+              <div className="player-now">
+                <b>{playing.name}</b>
+                <span>{detail}</span>
+              </div>
+            ) : (
+              switcher
+            )}
+          </PlayerBar>
         )}
         {/* On a phone, the rap screen puts its own New word button beside Play. */}
-        {isPhone && (screen === 'home' || screen === 'keys') && (
-          <PhonePlayerBar name={track?.name ?? playing.name} label={screen === 'keys' ? 'Play the band' : 'Play'} />
-        )}
+        {isPhone && screen === 'home' && <PhonePlayerBar top={<span>{name}</span>} />}
+        {isPhone && screen === 'keys' && <PhonePlayerBar top={switcher} label="Play the band" />}
       </div>
     </PlayerContext>
   );

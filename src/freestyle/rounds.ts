@@ -1,6 +1,15 @@
-import { makeCouplet, type Couplet, type RoundOptions } from '../domain/hinglish/couplets.ts';
+import { alternateLanguages, makeCouplet, moreRhymes, type Couplet, type RoundOptions } from '../domain/hinglish/couplets.ts';
+import type { RhymeWord } from '../domain/hinglish/schema.ts';
 
 const REMEMBERED_WORDS = 40;
+const BARS_PER_TURN = 4;
+const MORE_WORDS = 8;
+
+/** Four bars of rhyming: one big word for each bar, and small ones to pick from. */
+export interface FourBars {
+  words: RhymeWord[];
+  more: RhymeWord[];
+}
 
 /**
  * Deals rounds of words. A round stays the same once dealt, so the screen can
@@ -8,6 +17,7 @@ const REMEMBERED_WORDS = 40;
  */
 export class RoundDeck {
   private readonly rounds: Array<Couplet | null> = [];
+  private readonly fourBars = new Map<number, FourBars | null>();
   private readonly recent: string[] = [];
 
   constructor(private readonly options: Omit<RoundOptions, 'recent'>) {}
@@ -21,11 +31,26 @@ export class RoundDeck {
     }
     return this.rounds[index]!;
   }
+
+  fourBarsAt(index: number): FourBars | null {
+    const dealt = this.fourBars.get(index);
+    if (dealt !== undefined) return dealt;
+    const couplet = this.at(index);
+    const words = couplet && alternateLanguages(couplet, BARS_PER_TURN);
+    let more = words ? moreRhymes(words, MORE_WORDS, this.options) : [];
+    if (words && more.length < MORE_WORDS) {
+      // Few close rhymes: looser ones fill the row.
+      const looser = moreRhymes([...words, ...more], MORE_WORDS - more.length, { ...this.options, types: ['half'] });
+      more = [...more, ...looser];
+    }
+    const round = words && { words, more };
+    this.fourBars.set(index, round);
+    return round;
+  }
 }
 
 export type Phase = 'idle' | 'think' | 'line1' | 'line2';
 const ROUNDS_PER_TURN = 2;
-const BARS_PER_TURN = 4;
 
 export interface Turn {
   /** Which round of words to show. */
