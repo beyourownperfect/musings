@@ -311,7 +311,7 @@ export function KeysScreen(props: KeysScreenProps) {
   );
   const loadingNote = waiting && !ready && !error ? <p role="status">Loading the instruments. One moment.</p> : null;
 
-  const metronome = <Metronome bpm={beat.bpm} onBpm={isPhone ? props.onBpm : null} />;
+  const metronome = <Metronome beatBpm={beat.bpm} onBeatBpm={props.onBpm} />;
 
   if (isPhone) {
     return (
@@ -459,26 +459,51 @@ function teach({ mode, followBeat }: KeysSettings): string {
     : 'Major chords sound bright, minor chords sound sad. Tap one of each and listen.';
 }
 
-/** `onBpm` adds a speed slider, for the phone, whose player has none. */
-function Metronome({ bpm, onBpm }: { bpm: number; onBpm: ((bpm: number) => void) | null }) {
+/** Alone it has its own, wider speed range. With the band playing, it changes the speed of the beat. */
+function Metronome({ beatBpm, onBeatBpm }: { beatBpm: number; onBeatBpm: (bpm: number) => void }) {
   const player = usePlayer();
+  const playing = useIsPlaying();
   const on = usePlayerState((s) => s.metronome);
   const click = usePlayerState((s) => s.click);
+  const ownBpm = usePlayerState((s) => s.metronomeBpm);
+  const [min, max] = playing ? [60, 100] : [40, 200];
+  const bpm = playing ? beatBpm : (ownBpm ?? beatBpm);
+  const setBpm = (next: number): void => {
+    const safe = Math.min(max, Math.max(min, next));
+    if (playing) onBeatBpm(safe);
+    else player.setMetronomeBpm(safe);
+  };
   return (
     <div className="metronome">
       <Button size="small" aria-pressed={on} onClick={() => player.setMetronome(!on)}>
         Metronome {on ? 'on' : 'off'}
       </Button>
       {on && (
-        <span className="clicks" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <i key={i} className={i === click ? 'is-now' : ''}>
-              {i + 1}
-            </i>
-          ))}
-        </span>
+        <>
+          <span className="clicks" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <i key={i} className={i === click ? 'is-now' : ''}>
+                {i + 1}
+              </i>
+            ))}
+          </span>
+          <div className="metronome-speed">
+            <Button size="small" aria-label="Slower" disabled={bpm <= min} onClick={() => setBpm(bpm - 1)}>
+              −
+            </Button>
+            <Slider
+              label={`${bpm} BPM${playing ? ', with the beat' : ''}`}
+              min={min}
+              max={max}
+              value={bpm}
+              onChange={setBpm}
+            />
+            <Button size="small" aria-label="Faster" disabled={bpm >= max} onClick={() => setBpm(bpm + 1)}>
+              +
+            </Button>
+          </div>
+        </>
       )}
-      {on && onBpm && <Slider label={`Speed: ${bpm} BPM`} min={60} max={100} value={bpm} onChange={onBpm} />}
     </div>
   );
 }

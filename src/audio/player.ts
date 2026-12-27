@@ -22,6 +22,8 @@ export interface PlayerSnapshot {
   metronome: boolean;
   /** The count the metronome is on, 0 to 3, or -1 while it is off. */
   click: number;
+  /** The metronome's own speed when it runs alone. null follows the beat. */
+  metronomeBpm: number | null;
 }
 
 const STOPPED: PlayerSnapshot = {
@@ -32,6 +34,7 @@ const STOPPED: PlayerSnapshot = {
   position: -1,
   metronome: false,
   click: -1,
+  metronomeBpm: null,
 };
 
 /** A step that has just been scheduled. */
@@ -224,6 +227,11 @@ export class Player {
     if (on && !this.snapshot.playing) this.startClicks();
   }
 
+  /** Heard from the next click. While the band plays, the clicks keep to the beat instead. */
+  setMetronomeBpm(bpm: number): void {
+    this.update({ metronomeBpm: bpm });
+  }
+
   private startClicks(): void {
     const { ctx } = this.openAudio();
     let count = 0;
@@ -233,7 +241,7 @@ export class Player {
       while (time < ctx.currentTime + LOOKAHEAD_SECONDS) {
         this.click(count, time);
         count = (count + 1) % 4;
-        time += stepSeconds(this.getBeat?.().bpm ?? 90) * 4;
+        time += 60 / (this.snapshot.metronomeBpm ?? this.getBeat?.().bpm ?? 90);
       }
     };
     this.clickTimer = window.setInterval(schedule, TICK_MS);

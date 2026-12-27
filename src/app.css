@@ -1138,8 +1138,27 @@ details[open] > * + * {
   gap: 8px 14px;
   align-items: center;
 }
-.metronome .slider {
-  flex: 1 1 100%;
+.metronome-speed {
+  display: flex;
+  flex: 1 1 280px;
+  gap: 10px;
+  align-items: center;
+  max-width: 420px;
+}
+.metronome-speed .slider {
+  flex: 1;
+  text-align: center;
+}
+.metronome-speed .slider span {
+  display: block;
+  margin-bottom: -8px;
+  font-weight: 600;
+}
+.metronome-speed .button {
+  flex: none;
+  width: 48px;
+  padding: 0;
+  font-size: 22px;
 }
 .clicks {
   display: flex;
@@ -1158,4 +1177,7 @@ details[open] > * + * {
 .clicks .is-now {
   background: var(--orange);
   color: var(--ink);
+}
+.is-laptop .metronome {
+  flex: 1 1 100%;
 }
