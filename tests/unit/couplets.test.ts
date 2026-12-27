@@ -3,8 +3,9 @@ import {
   findRhymes, makeCouplet, makePatternRound, MAX_SUGGESTIONS, MIN_SUGGESTIONS, RHYME_BANK,
   type RhymeLength,
 } from '../../src/domain/hinglish/couplets.ts';
+import { languageOf } from '../../src/domain/hinglish/language.ts';
 import { NEW_WORDS } from '../../src/domain/hinglish/newWords.ts';
-import { RHYME_TYPES, rhymeBetween } from '../../src/domain/hinglish/rhymes.ts';
+import { RHYME_TYPES, rhymeBetween, type RhymeType } from '../../src/domain/hinglish/rhymes.ts';
 import { DEFAULT_FREESTYLE_SETTINGS as S, RhymeWordSchema } from '../../src/domain/hinglish/schema.ts';
 import { soundsOf } from '../../src/domain/hinglish/sounds.ts';
 import { parseWordListText } from '../../src/domain/hinglish/wordListParser.ts';
@@ -72,7 +73,8 @@ describe('setup and punchline rounds', () => {
         expect(new Set(c.suggestions.map((s) => s.word)).size).toBe(c.suggestions.length);
         for (const s of c.suggestions) {
           expect(rhymeBetween(c.punchline, s.word)?.type).toBe(s.type);
-          expect(s.length).toBeGreaterThanOrEqual(length);
+          // Only words that bring in the other language may rhyme on fewer syllables.
+          if (languageOf(s.word) === languageOf(c.punchline)) expect(s.length).toBeGreaterThanOrEqual(length);
         }
       }
     }
@@ -94,6 +96,38 @@ describe('setup and punchline rounds', () => {
       expect(found.filter((s) => s.type === 'half').length).toBeLessThanOrEqual(2);
     }
     expect([...seen].sort()).toEqual(['full', 'half', 'slant']);
+  });
+
+  it('always mixes Hindi and English words, whatever the settings', () => {
+    for (const mixRatio of [15, 50, 85]) {
+      for (const length of [1, 2, 3] as const) {
+        for (const theme of ['all', 'romance', 'deep'] as const) {
+          for (const types of [RHYME_TYPES, ['full'], ['slant'], ['half']] as RhymeType[][]) {
+            for (let i = 0; i < 8; i++) {
+              const c = makeCouplet({ settings: { ...S, mixRatio, theme }, length, types });
+              // A few narrow settings, such as only half rhymes on three syllables, have no words at all.
+              if (!c) {
+                expect(types).toEqual(['half']);
+                continue;
+              }
+              const words = [c.punchline, ...c.suggestions.map((s) => s.word)];
+              const label = `${mixRatio} ${length} ${theme} ${types}: ${words.map((x) => x.word)}`;
+              expect(new Set(words.map(languageOf)).size, label).toBe(2);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('is about half English on the normal setting', () => {
+    const words = Array.from({ length: 200 }, () => makeCouplet({ settings: S })!).flatMap((c) => [
+      c.punchline,
+      ...c.suggestions.map((s) => s.word),
+    ]);
+    const english = words.filter((x) => languageOf(x) === 'english').length / words.length;
+    expect(english).toBeGreaterThan(0.4);
+    expect(english).toBeLessThan(0.6);
   });
 
   it('respects clean-only, slang and theme settings', () => {

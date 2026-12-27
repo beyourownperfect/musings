@@ -19,6 +19,9 @@ export interface PlayerSnapshot {
   error: string | null;
   /** Steps since play was pressed, or -1. */
   position: number;
+  metronome: boolean;
+  /** The count the metronome is on, 0 to 3, or -1 while it is off. */
+  click: number;
 }
 
 const STOPPED: PlayerSnapshot = {
@@ -27,6 +30,8 @@ const STOPPED: PlayerSnapshot = {
   instrumentsReady: false,
   error: null,
   position: -1,
+  metronome: false,
+  click: -1,
 };
 
 /** A step that has just been scheduled. */
@@ -60,6 +65,9 @@ export class Player {
   private instruments: Promise<void> | null = null;
 
   private timer: number | undefined;
+  private clickTimer: number | undefined;
+  /** Changes when clicks stop, so late timers from before are ignored. */
+  private clickRun = 0;
   private run = 0;
   private nextStep = 0;
   private nextTime = 0;
@@ -150,6 +158,7 @@ export class Player {
   async play(): Promise<void> {
     if (this.snapshot.playing) return;
     const run = ++this.run;
+    this.stopClicks();
     this.update({ playing: true, position: -1, error: null });
     if (this.track) {
       await this.playTrack(run);
@@ -175,6 +184,7 @@ export class Player {
       this.track.audio.currentTime = 0;
     }
     this.update({ playing: false, loading: false, position: -1 });
+    if (this.snapshot.metronome) this.startClicks();
   }
 
   toggle(): void {
@@ -191,6 +201,7 @@ export class Player {
       const beat = this.getBeat();
       const event = { n: this.nextStep, time: this.nextTime, beat };
       playStep({ ctx, mixer, bank }, beat, event.n, event.time, this.getMutes());
+      if (this.snapshot.metronome && event.n % 4 === 0) this.click((event.n / 4) % 4, event.time);
       this.stepListeners.forEach((listener) => listener(event));
       window.setTimeout(
         () => {
@@ -201,6 +212,60 @@ export class Player {
       this.nextTime += stepSeconds(beat.bpm);
       this.nextStep++;
     }
+  }
+
+  // ---------- metronome ----------
+
+  /** Clicks along with the band, or alone while the band is stopped. */
+  setMetronome(on: boolean): void {
+    if (on === this.snapshot.metronome) return;
+    this.stopClicks();
+    this.update({ metronome: on });
+    if (on && !this.snapshot.playing) this.startClicks();
+  }
+
+  private startClicks(): void {
+    const { ctx } = this.openAudio();
+    let count = 0;
+    let time = ctx.currentTime + 0.08;
+    const schedule = (): void => {
+      if (time < ctx.currentTime - 0.3) time = ctx.currentTime + 0.05;
+      while (time < ctx.currentTime + LOOKAHEAD_SECONDS) {
+        this.click(count, time);
+        count = (count + 1) % 4;
+        time += stepSeconds(this.getBeat?.().bpm ?? 90) * 4;
+      }
+    };
+    this.clickTimer = window.setInterval(schedule, TICK_MS);
+    schedule();
+  }
+
+  private stopClicks(): void {
+    window.clearInterval(this.clickTimer);
+    this.clickRun++;
+    this.update({ click: -1 });
+  }
+
+  /** One short tick, higher on the first count of the bar. */
+  private click(count: number, time: number): void {
+    const { ctx } = this;
+    if (!ctx) return;
+    const tone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    tone.type = 'triangle';
+    tone.frequency.value = count === 0 ? 1760 : 1175;
+    gain.gain.setValueAtTime(count === 0 ? 0.5 : 0.32, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+    tone.connect(gain).connect(ctx.destination);
+    tone.start(time);
+    tone.stop(time + 0.06);
+    const run = this.clickRun;
+    window.setTimeout(
+      () => {
+        if (run === this.clickRun && this.snapshot.metronome) this.update({ click: count });
+      },
+      Math.max(0, (time - ctx.currentTime) * 1000)
+    );
   }
 
   /** The step, counted from the start, that is nearest to a moment in audio time. */

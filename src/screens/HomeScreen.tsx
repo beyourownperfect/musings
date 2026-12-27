@@ -47,7 +47,7 @@ function LaptopHome(props: HomeScreenProps) {
     <>
       <section className="panel hero">
         <div>
-          <h1>Make a beat, then rap on it</h1>
+          <h1>Make your own beat to rap on</h1>
           <p className="lead">
             Eight small steps with a producer beside you. Then open it in the studio and change anything you like.
           </p>

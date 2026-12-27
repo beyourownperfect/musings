@@ -8,7 +8,7 @@ import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/sounds.
 import { MOODS } from '../music/tutorial.ts';
 import { isTyping, useBars, useIsPlaying, useLatest, usePlayer, usePlayerState } from '../state/hooks.ts';
 import { TAKE_BARS, useTuneRecorder, type RecorderState } from '../state/tuneRecorder.ts';
-import { Button, Pills, Tip } from '../ui/controls.tsx';
+import { Button, Pills, Slider, Tip } from '../ui/controls.tsx';
 import { GuitarChart } from '../ui/GuitarChart.tsx';
 import { GuitarStrings } from '../ui/GuitarStrings.tsx';
 import { PianoKeys, TYPING_KEYS } from '../ui/PianoKeys.tsx';
@@ -76,6 +76,7 @@ interface KeysScreenProps {
   recording: boolean;
   onSettings: (patch: Partial<KeysSettings>) => void;
   onRecording: (recording: boolean) => void;
+  onBpm: (bpm: number) => void;
   onTune: (tune: Beat['tune']) => void;
 }
 
@@ -310,6 +311,8 @@ export function KeysScreen(props: KeysScreenProps) {
   );
   const loadingNote = waiting && !ready && !error ? <p role="status">Loading the instruments. One moment.</p> : null;
 
+  const metronome = <Metronome bpm={beat.bpm} onBpm={isPhone ? props.onBpm : null} />;
+
   if (isPhone) {
     return (
       <>
@@ -338,6 +341,7 @@ export function KeysScreen(props: KeysScreenProps) {
                 <p className="lead">Keys with a blue dot always sound right.</p>
               </>
             )}
+            {metronome}
           </>
         )}
       </>
@@ -350,7 +354,10 @@ export function KeysScreen(props: KeysScreenProps) {
         <h1>You are in {key.name}</h1>
         <Pills label="What to play" options={MODES} isOn={(mode) => mode === settings.mode} onPick={setMode} />
       </div>
-      {keyPicker}
+      <div className="row is-spread">
+        {keyPicker}
+        {metronome}
+      </div>
       <p className="lead">{explain(settings, key.name)}</p>
       {loadingNote}
 
@@ -450,6 +457,30 @@ function teach({ mode, followBeat }: KeysSettings): string {
   return followBeat
     ? 'Hold each chord for the whole bar. Do not rush to the next one.'
     : 'Major chords sound bright, minor chords sound sad. Tap one of each and listen.';
+}
+
+/** `onBpm` adds a speed slider, for the phone, whose player has none. */
+function Metronome({ bpm, onBpm }: { bpm: number; onBpm: ((bpm: number) => void) | null }) {
+  const player = usePlayer();
+  const on = usePlayerState((s) => s.metronome);
+  const click = usePlayerState((s) => s.click);
+  return (
+    <div className="metronome">
+      <Button size="small" aria-pressed={on} onClick={() => player.setMetronome(!on)}>
+        Metronome {on ? 'on' : 'off'}
+      </Button>
+      {on && (
+        <span className="clicks" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} className={i === click ? 'is-now' : ''}>
+              {i + 1}
+            </i>
+          ))}
+        </span>
+      )}
+      {on && onBpm && <Slider label={`Speed: ${bpm} BPM`} min={60} max={100} value={bpm} onChange={onBpm} />}
+    </div>
+  );
 }
 
 interface RecordRowProps {

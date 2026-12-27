@@ -519,6 +519,457 @@ Hindustan | i.u.aa-n | Hindustan | हिंदुस्तान
 Ladakh | a.aa-k | Ladakh | लद्दाख
 `,
   },
+  // Everyday English and Hindi words picked to rhyme with each other, so that every round can mix both.
+  {
+    kind: 'word', lang: 'en', themes: ['street', 'flex', 'night'],
+    rows: `
+party | aa.ee | jashn | पार्टी
+army | aa.ee | fauj | आर्मी
+Ferrari | a.aa.ee | fast red car | फ़रारी
+safari | a.aa.ee | jungle trip | सफ़ारी
+Bugatti | u.aa.ee | very fast car | बुगाटी
+Maserati | a.e.aa.ee | Italian car | मसेराती
+tsunami | u.aa.ee | giant wave | सुनामी
+money | a.ee | paisa | मनी
+honey | a.ee | shehad | हनी
+funny | a.ee | mazedaar | फ़नी
+sunny | a.ee | full of sun | सनी
+lucky | a.ee | kismat waala | लकी
+hungry | a.ee | bhookha | हंगरी
+country | a.ee | desh | कंट्री
+buddy | a.ee | yaar | बडी
+monkey | a.ee | bandar | मंकी
+study | a.ee | padhai | स्टडी
+story | o.ee | kahaani | स्टोरी
+glory | o.ee | shaan | ग्लोरी
+trophy | o.ee | winner's cup | ट्रॉफ़ी
+homie | o.ee | close friend | होमी
+lonely | o.ee | akela | लोनली
+only | o.ee | sirf | ओनली
+slowly | o.ee | dheere se | स्लोली
+city | i.ee | shehar | सिटी
+busy | i.ee | no free time | बिज़ी
+pretty | i.ee | sundar | प्रिटी
+tricky | i.ee | not simple | ट्रिकी
+risky | i.ee | khatre waala | रिस्की
+silly | i.ee | bewakoof | सिली
+movie | oo.ee | film | मूवी
+beauty | oo.ee | khoobsoorti | ब्यूटी
+duty | oo.ee | zimmedaari | ड्यूटी
+juicy | oo.ee | full of ras | जूसी
+rookie | u.ee | naya khilaadi | रुकी
+cookie | u.ee | sweet biscuit | कुकी
+crazy | e.ee | paagal | क्रेज़ी
+lazy | e.ee | aalsi | लेज़ी
+baby | e.ee | little one | बेबी
+daily | e.ee | roz | डेली
+shady | e.ee | not to be trusted | शेडी
+safety | e.ee | suraksha | सेफ़्टी
+history | i.a.ee | itihaas | हिस्ट्री
+mystery | i.a.ee | raaz | मिस्ट्री
+victory | i.a.ee | jeet | विक्टरी
+misery | i.a.ee | dukh | मिज़री
+company | a.a.ee | business, or friends | कंपनी
+luxury | a.a.ee | aish | लग्ज़री
+currency | a.a.ee | money | करेंसी
+battery | ae.a.ee | runs out at 1% | बैटरी
+factory | ae.a.ee | kaarkhaana | फ़ैक्टरी
+gallery | ae.a.ee | photos live here | गैलरी
+pizza | i.aa | extra cheese | पिज़्ज़ा
+ninja | i.aa | silent fighter | निंजा
+villa | i.aa | big house | विला
+vanilla | a.i.aa | plain flavour | वनीला
+Godzilla | aw.i.aa | giant lizard | गॉडज़िला
+visa | ee.aa | permission to travel | वीज़ा
+diva | ee.aa | star with attitude | दीवा
+arena | a.ee.aa | where the show is | अरीना
+hyena | ai.ee.aa | laughing animal | हाइना
+soda | o.aa | fizzy drink | सोडा
+sofa | o.aa | comfortable seat | सोफ़ा
+yoga | o.aa | stretch and breathe | योगा
+cola | o.aa | fizzy drink | कोला
+quota | o.aa | share | कोटा
+aroma | a.o.aa | khushboo | अरोमा
+diploma | i.o.aa | certificate | डिप्लोमा
+karma | a.aa | what goes around | कर्मा
+drama | aa.aa | tamaasha | ड्रामा
+lava | aa.aa | melted rock | लावा
+pasta | aa.aa | Italian dinner | पास्ता
+plaza | aa.aa | shopping place | प्लाज़ा
+Prada | aa.aa | fashion label | प्राडा
+banana | a.aa.aa | kela | बनाना
+Havana | a.aa.aa | city in Cuba | हवाना
+nirvana | i.aa.aa | total peace | निर्वाना
+melodrama | eh.o.aa.aa | too many tears | मेलोड्रामा
+panorama | ae.o.aa.aa | wide view | पैनोरमा
+Yakuza | a.oo.aa | Japanese gang | याकूज़ा
+tuna | oo.aa | a fish | ट्यूना
+mega | e.aa | very big | मेगा
+Omega | o.e.aa | the last one | ओमेगा
+data | e.aa | runs out every night | डेटा
+panda | ae.aa | black and white bear | पांडा
+gangsta | ae.aa | street boss | गैंगस्टा
+Santa | ae.aa | brings gifts | सैंटा
+alpha | ae.aa | pack leader | अल्फ़ा
+bravado | a.aa.o | big talk | ब्रवाडो
+soprano | a.aa.o | highest voice | सोप्रानो
+Picasso | i.aa.o | the painter | पिकासो
+Ronaldo | o.aa.o | the footballer | रोनाल्डो
+avocado | ae.o.aa.o | expensive toast | एवोकाडो
+desperado | eh.a.aa.o | reckless outlaw | डेस्पराडो
+bravo | aa.o | shabaash | ब्रावो
+Sunday | a.e | chhutti | संडे
+Monday | a.e | back to work | मंडे
+runway | a.e | planes and models | रनवे
+subway | a.e | underground train | सबवे
+someday | a.e | kisi din | समडे
+okay | o.e | theek hai | ओके
+display | i.e | screen | डिस्प्ले
+birthday | a.e | cake day | बर्थडे
+Friday | ai.e | party night | फ़्राइडे
+supply | a.ai | delivery | सप्लाई
+July | u.ai | baarish month | जुलाई
+Dubai | u.ai | city of towers | दुबई
+`,
+  },
+  {
+    kind: 'word', lang: 'en', themes: ['street', 'night', 'deep'],
+    rows: `
+heart | aa-rt | dil | हार्ट
+start | aa-rt | shuru | स्टार्ट
+smart | aa-rt | hoshiyaar | स्मार्ट
+art | aa-rt | kala | आर्ट
+chart | aa-rt | hit songs list | चार्ट
+part | aa-rt | hissa | पार्ट
+apart | a.aa-rt | alag | अपार्ट
+restart | ee.aa-rt | phir se | रीस्टार्ट
+sweetheart | ee.aa-rt | jaan | स्वीटहार्ट
+dark | aa-rk | andhera | डार्क
+spark | aa-rk | chingaari | स्पार्क
+shark | aa-rk | hunter in the sea | शार्क
+park | aa-rk | bagicha | पार्क
+mark | aa-rk | nishaan | मार्क
+remark | i.aa-rk | comment | रिमार्क
+hard | aa-rD | mushkil | हार्ड
+card | aa-rD | patta | कार्ड
+guard | aa-rD | pehredaar | गार्ड
+discard | i.aa-rD | phenk do | डिस्कार्ड
+wild card | ai.aa-rD | surprise entry | वाइल्ड कार्ड
+bodyguard | aw.ee.aa-rD | keeps you safe | बॉडीगार्ड
+farm | aa-rm | khet | फ़ार्म
+charm | aa-rm | jaadu | चार्म
+alarm | a.aa-rm | snooze it | अलार्म
+staff | aa-f | team at work | स्टाफ़
+half | aa-f | aadha | हाफ़
+laugh | aa-f | hansi | लाफ़
+giraffe | i.aa-f | longest neck | जिराफ़
+rockstar | aw.aa-r | on stage | रॉकस्टार
+all-star | aw.aa-r | best of the best | ऑल-स्टार
+cigar | i.aa-r | big smoke | सिगार
+seminar | eh.i.aa-r | long talk | सेमिनार
+Vietnam | i.eh.aa-m | country in Asia | वियतनाम
+startup | aa.a-p | new company | स्टार्टअप
+custom | a.a-m | made to order | कस्टम
+random | ae.a-m | kuch bhi | रैंडम
+problem | aw.a-m | mushkil | प्रॉब्लम
+kingdom | i.a-m | raaj | किंगडम
+system | i.a-m | speakers, or the setup | सिस्टम
+button | a.a-n | press it | बटन
+London | a.a-n | city in England | लंदन
+cousin | a.a-n | family friend | कज़न
+dozen | a.a-n | twelve | दर्जन
+trouble | a.a-l | musibat | ट्रबल
+double | a.a-l | dugna | डबल
+struggle | a.a-l | sangharsh | स्ट्रगल
+muscle | a.a-l | body strength | मसल
+bubble | a.a-l | bulbula | बबल
+couple | a.a-l | jodi | कपल
+thunder | a.a-r | baadal ki garaj | थंडर
+lover | a.a-r | aashiq | लवर
+brother | a.a-r | bhai | ब्रदर
+runner | a.a-r | fast on foot | रनर
+winner | i.a-r | jeetne waala | विनर
+killer | i.a-r | deadly good | किलर
+dinner | i.a-r | raat ka khaana | डिनर
+filter | i.a-r | hides the truth | फ़िल्टर
+thriller | i.a-r | keeps you guessing | थ्रिलर
+power | au.a-r | taaqat | पावर
+shower | au.a-r | singing place | शावर
+tower | au.a-r | tall building | टावर
+flower | au.a-r | phool | फ़्लावर
+skull | a-l | khopdi | स्कल
+dull | a-l | not bright | डल
+null | a-l | zero | नल
+bus | a-s | full at 9 am | बस
+plus | a-s | add | प्लस
+cut | a-t | kaat | कट
+shut | a-t | band | शट
+luck | a-k | kismat | लक
+truck | a-k | horn OK please | ट्रक
+stuck | a-k | phansa hua | स्टक
+club | a-b | dance floor | क्लब
+thug | a-g | gunda | ठग
+plug | a-g | the connection | प्लग
+blood | a-d | khoon | ब्लड
+mud | a-d | keechad | मड
+flood | a-d | baadh | फ़्लड
+crush | a-sh | secret liking | क्रश
+rush | a-sh | jaldi | रश
+touch | a-ch | chhoona | टच
+clutch | a-ch | wins at the end | क्लच
+`,
+  },
+  {
+    kind: 'word', lang: 'en', themes: ['flex', 'street', 'romance'],
+    rows: `
+game | e-m | khel | गेम
+fame | e-m | shohrat | फ़ेम
+flame | e-m | aag | फ़्लेम
+shame | e-m | sharam | शेम
+name | e-m | naam | नेम
+fake | e-k | nakli | फ़ेक
+break | e-k | rest, or drum solo | ब्रेक
+snake | e-k | saanp | स्नेक
+cake | e-k | birthday sweet | केक
+mistake | i.e-k | galti | मिस्टेक
+gate | e-t | darwaaza | गेट
+late | e-t | der se | लेट
+hate | e-t | nafrat | हेट
+fate | e-t | kismat | फ़ेट
+update | a.e-t | new version | अपडेट
+trade | e-d | sauda | ट्रेड
+blade | e-d | sharp edge | ब्लेड
+fade | e-d | slowly gone, or haircut | फ़ेड
+grenade | i.e-d | small bomb | ग्रेनेड
+fail | e-l | not passed | फ़ेल
+sale | e-l | discount day | सेल
+trail | e-l | path | ट्रेल
+detail | i.e-l | small things | डिटेल
+email | ee.e-l | sent from office | ईमेल
+stage | e-j | manch | स्टेज
+rage | e-j | gussa | रेज
+page | e-j | panna | पेज
+boat | o-t | naav | बोट
+vote | o-t | choose one | वोट
+note | o-t | paisa, or music | नोट
+quote | o-t | famous line | कोट
+joke | o-k | mazaak | जोक
+broke | o-k | paisa khatam | ब्रोक
+smoke | o-k | dhuaan | स्मोक
+folk | o-k | lok geet | फ़ोक
+code | o-d | secret, or software | कोड
+road | o-d | raasta | रोड
+load | o-d | bojh | लोड
+mode | o-d | setting | मोड
+soul | o-l | rooh | सोल
+goal | o-l | maqsad | गोल
+role | o-l | kirdaar | रोल
+control | a.o-l | hold it | कंट्रोल
+patrol | a.o-l | police on the round | पेट्रोल
+rose | o-z | gulaab | रोज़
+pose | o-z | for the camera | पोज़
+nose | o-z | naak | नोज़
+phone | o-n | always at 5% | फ़ोन
+zone | o-n | in it | ज़ोन
+throne | o-n | gaddi | थ्रोन
+clone | o-n | copy | क्लोन
+stone | o-n | patthar | स्टोन
+alone | a.o-n | akela | अलोन
+cyclone | ai.o-n | toofaan | साइक्लोन
+dream | ee-m | sapna | ड्रीम
+team | ee-m | our people | टीम
+theme | ee-m | the main idea | थीम
+scheme | ee-m | plan | स्कीम
+supreme | oo.ee-m | sabse upar | सुप्रीम
+speed | ee-d | raftaar | स्पीड
+lead | ee-d | sabse aage | लीड
+greed | ee-d | laalach | ग्रीड
+creed | ee-d | what you believe | क्रीड
+deep | ee-p | gehra | डीप
+sleep | ee-p | neend | स्लीप
+cheap | ee-p | sasta | चीप
+speak | ee-k | bolo | स्पीक
+peak | ee-k | choti | पीक
+freak | ee-k | wild one | फ़्रीक
+unique | oo.ee-k | alag | यूनीक
+technique | eh.ee-k | the method | टेक्नीक
+antique | ae.ee-k | puraana aur keemti | एंटीक
+routine | oo.ee-n | roz ka kaam | रूटीन
+canteen | ae.ee-n | college ka adda | कैंटीन
+magazine | ae.a.ee-n | glossy pages | मैगज़ीन
+caffeine | ae.ee-n | coffee power | कैफ़ीन
+mood | oo-d | how you feel | मूड
+food | oo-d | khaana | फ़ूड
+rude | oo-d | badtameez | रूड
+attitude | ae.i.oo-d | tevar | एटीट्यूड
+gratitude | ae.i.oo-d | shukriya | ग्रैटिट्यूड
+shoot | oo-t | camera, or aim | शूट
+cute | oo-t | pyaara | क्यूट
+route | oo-t | raasta | रूट
+salute | a.oo-t | salaami | सल्यूट
+recruit | i.oo-t | new member | रिक्रूट
+parachute | ae.a.oo-t | soft landing | पैराशूट
+cool | oo-l | thanda | कूल
+school | oo-l | bachpan ki jagah | स्कूल
+rule | oo-l | usool | रूल
+fool | oo-l | bewakoof | फ़ूल
+loop | oo-p | plays again | लूप
+group | oo-p | our gang | ग्रुप
+scoop | oo-p | ice cream | स्कूप
+look | u-k | dekho | लुक
+book | u-k | kitaab | बुक
+hook | u-k | the catchy part | हुक
+Facebook | e.u-k | uncles live here | फ़ेसबुक
+full | u-l | poora | फ़ुल
+pull | u-l | kheencho | पुल
+wonderful | a.a.u-l | kamaal ka | वंडरफ़ुल
+ignore | i.o-r | seen, no reply | इग्नोर
+before | i.o-r | pehle | बिफ़ोर
+explore | eh.o-r | go and see | एक्सप्लोर
+adore | a.o-r | love a lot | अडोर
+down | au-n | neeche | डाउन
+town | au-n | sheher | टाउन
+crown | au-n | taaj | क्राउन
+clown | au-n | joker | क्लाउन
+shout | au-t | chillao | शाउट
+doubt | au-t | shak | डाउट
+about | a.au-t | ke baare mein | अबाउट
+crowd | au-d | bheed | क्राउड
+loud | au-d | full volume | लाउड
+proud | au-d | garv | प्राउड
+plan | ae-n | made, never followed | प्लैन
+fan | ae-n | diwaana, or pankha | फ़ैन
+van | ae-n | tour ride | वैन
+man | ae-n | aadmi | मैन
+bad | ae-d | bura | बैड
+mad | ae-d | paagal | मैड
+sad | ae-d | udaas | सैड
+superman | oo.a.ae-n | flies in a cape | सुपरमैन
+`,
+  },
+  {
+    kind: 'word', lang: 'hi', themes: ['deep', 'night', 'street'],
+    rows: `
+ajeeb | a.ee-b | strange | अजीब
+gareeb | a.ee-b | poor | ग़रीब
+qareeb | a.ee-b | close | क़रीब
+naseeb | a.ee-b | fate | नसीब
+tarkeeb | a.ee-b | trick, method | तरकीब
+theek | ee-k | fine | ठीक
+cheekh | ee-k | scream | चीख़
+seekh | ee-k | lesson | सीख
+nazdeek | a.ee-k | near | नज़दीक
+tareekh | aa.ee-k | date | तारीख़
+baareek | aa.ee-k | fine, thin | बारीक
+ummeed | u.ee-d | hope | उम्मीद
+khareed | a.ee-d | buy | ख़रीद
+phool | oo-l | flower | फूल
+bhool | oo-l | mistake | भूल
+dhool | oo-l | dust | धूल
+qubool | u.oo-l | accepted | क़ुबूल
+usool | u.oo-l | principle | उसूल
+fizool | i.oo-l | pointless | फ़िज़ूल
+saboot | a.oo-t | proof | सबूत
+mazboot | a.oo-t | strong | मज़बूत
+bhoot | oo-t | ghost | भूत
+jhooth | oo-t | lie | झूठ
+wajood | a.oo-d | existence | वजूद
+baarood | aa.oo-d | gunpowder | बारूद
+maujood | au.oo-d | present | मौजूद
+dhoop | oo-p | sunshine | धूप
+roop | oo-p | looks | रूप
+khoob | oo-b | plenty | ख़ूब
+mehboob | e.oo-b | beloved | महबूब
+dukh | u-k | sorrow | दुख
+sukh | u-k | happiness | सुख
+rukh | u-k | direction | रुख़
+bilkul | i.u-l | absolutely | बिल्कुल
+bulbul | u.u-l | songbird | बुलबुल
+maut | au-t | death | मौत
+kaun | au-n | who | कौन
+shauhar | au.a-r | husband | शौहर
+jauhar | au.a-r | true skill | जौहर
+chain | ae-n | peace of mind | चैन
+nain | ae-n | eyes | नैन
+bechain | e.ae-n | restless | बेचैन
+qaid | ae-d | prison | क़ैद
+`,
+  },
+  {
+    kind: 'word', lang: 'hi', themes: ['desi', 'street', 'flex'],
+    rows: `
+khel | e-l | game | खेल
+tel | e-l | oil | तेल
+mel | e-l | match | मेल
+dekh | e-k | look | देख
+ek | e-k | one | एक
+nek | e-k | good, kind | नेक
+khet | e-t | field | खेत
+pet | e-t | belly | पेट
+ret | e-t | sand | रेत
+bhed | e-d | secret | भेद
+safed | a.e-d | white | सफ़ेद
+prem | e-m | love | प्रेम
+tez | e-z | fast | तेज़
+bol | o-l | speak | बोल
+dhol | o-l | big drum | ढोल
+gol | o-l | round | गोल
+jhol | o-l | something fishy | झोल
+maahaul | aa.au-l | the vibe | माहौल
+anmol | a.o-l | priceless | अनमोल
+rok | o-k | stop | रोक
+thok | o-k | hit it | ठोक
+hosh | o-sh | senses | होश
+josh | o-sh | energy | जोश
+roz | o-z | every day | रोज़
+sab | a-b | everyone | सब
+rab | a-b | God | रब
+matlab | a.a-b | meaning | मतलब
+ghazab | a.a-b | amazing | ग़ज़ब
+shak | a-k | doubt | शक
+haq | a-k | right | हक़
+jhalak | a.a-k | glimpse | झलक
+sadak | a.a-k | road | सड़क
+chamak | a.a-k | shine | चमक
+falak | a.a-k | sky | फ़लक
+bas | a-s | enough | बस
+sach | a-ch | truth | सच
+hadd | a-d | limit | हद
+madad | a.a-d | help | मदद
+sarhad | a.a-d | border | सरहद
+mitti | i.ee | soil | मिट्टी
+Dilli | i.ee | Delhi | दिल्ली
+bijli | i.ee | electricity | बिजली
+khidki | i.ee | window | खिड़की
+billi | i.ee | cat | बिल्ली
+chitthi | i.ee | letter | चिट्ठी
+kursi | u.ee | chair | कुर्सी
+chhutti | u.ee | day off | छुट्टी
+murgi | u.ee | hen | मुर्ग़ी
+desi | e.ee | from home | देसी
+beti | e.ee | daughter | बेटी
+deri | e.ee | delay | देरी
+jalebi | a.e.ee | orange spiral sweet | जलेबी
+khoobi | oo.ee | good quality | ख़ूबी
+roti | o.ee | bread | रोटी
+choti | o.ee | peak | चोटी
+mela | e.aa | fair | मेला
+thela | e.aa | street cart | ठेला
+akela | a.e.aa | alone | अकेला
+savera | a.e.aa | morning | सवेरा
+andhera | a.e.aa | darkness | अंधेरा
+paisa | ae.aa | money | पैसा
+kaisa | ae.aa | how | कैसा
+aisa | ae.aa | like this | ऐसा
+jaisa | ae.aa | like that | जैसा
+jigar | i.a-r | liver, courage | जिगर
+sikandar | i.a.a-r | the conqueror | सिकंदर
+haveli | a.e.ee | mansion | हवेली
+paheli | a.e.ee | riddle | पहेली
+bandagi | a.a.ee | devotion | बंदगी
+dillagi | i.a.ee | playful teasing | दिल्लगी
+`,
+  },
 ];
 
 const BROAD: Record<string, VowelSound> = { aw: 'o', eh: 'e' };

@@ -114,8 +114,9 @@ const NEAR = new Set(['a aa', 'ee i', 'oo u', 'e eh', 'ae eh', 'aa aw', 'au o', 
 const isNear = (x: string, y: string): boolean => NEAR.has([x, y].sort().join(' '));
 
 const CODA_GROUPS = [
-  ['p', 'b', 't', 'd', 'k', 'g', 'ch', 'rd'],
-  ['m', 'n'],
+  // "rt", "rk" and "rD" are the ends of heart, dark and card. Plain "rd" is the flap in "jugaad".
+  ['p', 'b', 't', 'd', 'k', 'g', 'ch', 'rd', 'rt', 'rk', 'rD'],
+  ['m', 'n', 'rm'],
   ['r', 'l'],
   ['s', 'z', 'sh', 'f', 'v'],
 ];

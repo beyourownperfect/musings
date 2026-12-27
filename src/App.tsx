@@ -16,16 +16,17 @@ import { IS_CLAUDE_PREVIEW, PREVIEW_NOTE, saveFile } from './state/files.ts';
 import { isTyping, PlayerContext, useLatest, useMediaQuery, usePlayerState, useToast } from './state/hooks.ts';
 import { createLibrary, currentBeat, findBeat, libraryReducer } from './state/library.ts';
 import { loadLibrary, saveLibrary } from './state/storage.ts';
+import { BeatSwitcher } from './ui/BeatSwitcher.tsx';
 import { PhonePlayerBar, PlayerBar } from './ui/PlayerBar.tsx';
 
 export type Screen = 'home' | 'make' | 'studio' | 'keys' | 'freestyle';
 
 const PHONE = '(max-width: 700px), (max-height: 480px)';
 const LAPTOP_TABS: Array<[Screen, string]> = [
+  ['freestyle', 'Freestyle'],
   ['home', 'Beats'],
   ['studio', 'Studio'],
   ['keys', 'Keys'],
-  ['freestyle', 'Freestyle'],
 ];
 const PHONE_TABS: Array<[Screen, string]> = [
   ['freestyle', 'Rap'],
@@ -38,7 +39,7 @@ const player = new Player();
 
 export function App() {
   const isPhone = useMediaQuery(PHONE);
-  const [screenState, setScreen] = useState<Screen>(() => (window.matchMedia(PHONE).matches ? 'freestyle' : 'home'));
+  const [screenState, setScreen] = useState<Screen>('freestyle');
   // The phone has no studio, so a window made narrow falls back to the beat list.
   const screen = isPhone && screenState === 'studio' ? 'home' : screenState;
 
@@ -76,8 +77,7 @@ export function App() {
     const shared = beatFromHash(window.location.hash);
     if (!shared) return;
     dispatch({ type: 'add', beat: { ...shared, id: newId() } });
-    setScreen('home');
-    showToast(`${shared.name} was added to your beats.`);
+    showToast(`${shared.name} was added to your beats. Press Play to rap on it.`);
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, [showToast]);
 
@@ -85,6 +85,7 @@ export function App() {
     if ((screen === 'make') !== (to === 'make')) player.stop();
     // Only the beat list and the rap screen work with your own audio file.
     if (to === 'studio' || to === 'keys' || to === 'make') changeTrack(null);
+    if (to !== 'keys') player.setMetronome(false);
     setScreen(to);
   };
 
@@ -104,6 +105,14 @@ export function App() {
     dispatch({ type: 'pick', id });
     // Playing starts after React has swapped the beat in.
     window.setTimeout(() => void player.play());
+  };
+
+  /** Swaps the beat without stopping, so a rapper can change it in the middle of a round. */
+  const switchBeat = (id: string): void => {
+    const restart = track !== null && player.getSnapshot().playing;
+    if (track) changeTrack(null);
+    dispatch({ type: 'pick', id });
+    if (restart) window.setTimeout(() => void player.play());
   };
 
   const saveBeat = (beat: Beat, then: Screen): void => {
@@ -184,6 +193,8 @@ export function App() {
     else dispatch({ type: 'setBpm', bpm });
   };
   const bpm = track?.bpm ?? playing.bpm;
+  const mine = library.mine.map((b) => findBeat(library, b.id));
+  const ready = READY_BEATS.map((b) => findBeat(library, b.id));
   const tabs = isPhone ? PHONE_TABS : LAPTOP_TABS;
 
   return (
@@ -207,8 +218,8 @@ export function App() {
           {screen === 'home' && (
             <HomeScreen
               isPhone={isPhone}
-              mine={library.mine.map((b) => findBeat(library, b.id))}
-              ready={READY_BEATS.map((b) => findBeat(library, b.id))}
+              mine={mine}
+              ready={ready}
               changedIds={Object.keys(library.edits)}
               currentId={track ? null : library.currentId}
               track={track}
@@ -250,10 +261,26 @@ export function App() {
               recording={recording}
               onSettings={(patch) => setKeys((before) => ({ ...before, ...patch }))}
               onRecording={setRecording}
+              onBpm={setBpm}
               onTune={(tune) => dispatch({ type: 'edit', change: (beat) => ({ ...beat, tune }) })}
             />
           )}
-          {screen === 'freestyle' && <FreestyleScreen isPhone={isPhone} playingName={track?.name ?? playing.name} bpm={bpm} onBpm={setBpm} onToast={showToast} />}
+          {screen === 'freestyle' && (
+            <FreestyleScreen
+              isPhone={isPhone}
+              switcher={
+                <BeatSwitcher
+                  beats={[...mine, ...ready]}
+                  currentId={track ? null : library.currentId}
+                  name={track?.name ?? playing.name}
+                  onPick={switchBeat}
+                />
+              }
+              bpm={bpm}
+              onBpm={setBpm}
+              onToast={showToast}
+            />
+          )}
         </main>
 
         <PlayerMessage toast={toast} />

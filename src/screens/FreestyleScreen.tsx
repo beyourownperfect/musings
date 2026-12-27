@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { Couplet, Suggestion } from '../domain/hinglish/couplets.ts';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { alternateLanguages, type Couplet, type Suggestion } from '../domain/hinglish/couplets.ts';
 import { RHYME_TYPES, type RhymeType } from '../domain/hinglish/rhymes.ts';
 import { DEFAULT_FREESTYLE_SETTINGS, type RhymeWord } from '../domain/hinglish/schema.ts';
 import { HYPE_IDEAS, PRACTICE_INFO, STUCK_IDEAS } from '../freestyle/practices.ts';
@@ -42,14 +42,14 @@ const PHASE_TEXT: Record<Phase, string> = {
 
 interface FreestyleScreenProps {
   isPhone: boolean;
-  /** Name of what is playing, for the phone's player. */
-  playingName: string;
+  /** Changes the beat without leaving the screen. */
+  switcher: ReactNode;
   bpm: number;
   onBpm: (bpm: number) => void;
   onToast: (message: string) => void;
 }
 
-export function FreestyleScreen({ isPhone, playingName, bpm, onBpm, onToast }: FreestyleScreenProps) {
+export function FreestyleScreen({ isPhone, switcher, bpm, onBpm, onToast }: FreestyleScreenProps) {
   const [prefs, setPrefs] = useState<FreestylePrefs>(loadFreestylePrefs);
   const [customWords, setCustomWords] = useState<RhymeWord[]>(loadCustomWords);
   const [skipped, setSkipped] = useState(0);
@@ -94,9 +94,9 @@ export function FreestyleScreen({ isPhone, playingName, bpm, onBpm, onToast }: F
 
   const shared = { prefs, deck, skipped, update, toggleType };
   return isPhone ? (
-    <PhoneRap {...shared} playingName={playingName} bpm={bpm} onBpm={onBpm} onNewWord={newWord} />
+    <PhoneRap {...shared} switcher={switcher} bpm={bpm} onBpm={onBpm} onNewWord={newWord} />
   ) : (
-    <LaptopRap {...shared} practice={practice} customWords={customWords} onWords={changeWords} onNewWord={newWord} onToast={onToast} />
+    <LaptopRap {...shared} switcher={switcher} practice={practice} customWords={customWords} onWords={changeWords} onNewWord={newWord} onToast={onToast} />
   );
 }
 
@@ -124,12 +124,12 @@ function useSetupTurn(prefs: FreestylePrefs) {
 // ---------- phone ----------
 
 interface PhoneRapProps extends RapProps {
-  playingName: string;
+  switcher: ReactNode;
   bpm: number;
   onBpm: (bpm: number) => void;
 }
 
-function PhoneRap({ prefs, deck, skipped, update, toggleType, playingName, bpm, onBpm, onNewWord }: PhoneRapProps) {
+function PhoneRap({ prefs, deck, skipped, update, toggleType, switcher, bpm, onBpm, onNewWord }: PhoneRapProps) {
   const [showOptions, setShowOptions] = useState(false);
   const { turn, phase } = useSetupTurn(prefs);
   const couplet = deck.at(turn.round + skipped);
@@ -179,7 +179,7 @@ function PhoneRap({ prefs, deck, skipped, update, toggleType, playingName, bpm, 
           </p>
         </section>
       )}
-      <PhonePlayerBar name={playingName}>
+      <PhonePlayerBar name={switcher}>
         {!showOptions && (
           <Button size="big" onClick={onNewWord}>
             New word
@@ -193,23 +193,27 @@ function PhoneRap({ prefs, deck, skipped, update, toggleType, playingName, bpm, 
 // ---------- laptop ----------
 
 interface LaptopRapProps extends RapProps {
+  switcher: ReactNode;
   practice: FreestylePrefs['practice'];
   customWords: RhymeWord[];
   onWords: (words: RhymeWord[]) => void;
   onToast: (message: string) => void;
 }
 
-function LaptopRap({ practice, prefs, deck, skipped, update, toggleType, customWords, onWords, onNewWord, onToast }: LaptopRapProps) {
+function LaptopRap({ switcher, practice, prefs, deck, skipped, update, toggleType, customWords, onWords, onNewWord, onToast }: LaptopRapProps) {
   const playing = useIsPlaying();
   const info = PRACTICE_INFO[practice];
   return (
     <>
-      <Pills
-        label="Practice"
-        options={PRACTICES.map((value) => ({ value, label: PRACTICE_INFO[value].name }))}
-        isOn={(value) => value === practice}
-        onPick={(value) => update({ practice: value })}
-      />
+      <div className="row is-spread">
+        <Pills
+          label="Practice"
+          options={PRACTICES.map((value) => ({ value, label: PRACTICE_INFO[value].name }))}
+          isOn={(value) => value === practice}
+          onPick={(value) => update({ practice: value })}
+        />
+        {switcher}
+      </div>
       {!playing && <p className="lead">{info.how}</p>}
       {practice === 'words' && <ThreeWordInputs words={prefs.threeWords} onChange={(threeWords) => update({ threeWords })} />}
 
@@ -314,7 +318,7 @@ function FourBarStage({ practice, prefs, deck, skipped }: Pick<RapProps, 'prefs'
   const words = isWords
     ? prefs.threeWords.map((w) => w.trim() || 'any word')
     : couplet
-      ? [couplet.punchline, ...couplet.suggestions.map((s) => s.word)].slice(0, 4).map((w) => w.word)
+      ? alternateLanguages(couplet, 4).map((w) => w.word)
       : ['any word'];
   const rhymeOn = practice === 'move' ? 3 - (turn.round % 4) : 3;
   const about = prefs.players[turn.nextPlayer]!;

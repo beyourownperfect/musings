@@ -409,7 +409,7 @@ details[open] > * + * {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.phone-bar > div {
+.phone-buttons {
   display: flex;
   gap: 10px;
 }
@@ -1059,4 +1059,103 @@ details[open] > * + * {
 }
 .credits a {
   color: inherit;
+}
+
+/* ---------- beat switcher ---------- */
+.beat-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+}
+.is-laptop .beat-switcher {
+  width: 290px;
+}
+.beat-switcher button {
+  min-height: 48px;
+  border: 0;
+  background: none;
+}
+.beat-switcher .arrow {
+  width: 52px;
+  color: var(--orange-text);
+  font-size: 28px;
+  line-height: 1;
+}
+.switcher-name {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  line-height: 1.25;
+}
+.switcher-name span,
+.switcher-name b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switcher-name span {
+  color: var(--soft);
+  font-size: 13px;
+}
+.switcher-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  max-height: 50dvh;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.is-phone .switcher-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.switcher-list button {
+  flex: none;
+  padding: 0 14px;
+  border-radius: 10px;
+  text-align: left;
+}
+.switcher-list [aria-pressed='true'] {
+  background: var(--orange-dim);
+}
+
+/* ---------- metronome ---------- */
+.metronome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.metronome .slider {
+  flex: 1 1 100%;
+}
+.clicks {
+  display: flex;
+  gap: 6px;
+}
+.clicks i {
+  width: 30px;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+}
+.clicks .is-now {
+  background: var(--orange);
+  color: var(--ink);
 }

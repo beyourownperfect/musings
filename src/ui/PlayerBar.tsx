@@ -77,11 +77,11 @@ function PlayButton({ play, pause }: { play: string; pause: string }) {
   );
 }
 
-export function PhonePlayerBar({ name, label = 'Play', children }: { name: string; label?: string; children?: ReactNode }) {
+export function PhonePlayerBar({ name, label = 'Play', children }: { name: ReactNode; label?: string; children?: ReactNode }) {
   return (
     <footer aria-label="Player" className="phone-bar">
-      <span>{name}</span>
-      <div>
+      {typeof name === 'string' ? <span>{name}</span> : name}
+      <div className="phone-buttons">
         <PlayButton play={label} pause="Pause" />
         {children}
       </div>

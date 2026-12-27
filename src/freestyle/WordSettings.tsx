@@ -51,7 +51,7 @@ export function WordSettings({ prefs, words, onUpdate, onWords, onToast }: WordS
   return (
     <>
       <div className="labelled">
-        <span>Language</span>
+        <span>Language. Every round has both Hindi and English words.</span>
         <Pills label="Language" options={LANGUAGES} isOn={(v) => v === prefs.mixRatio} onPick={(mixRatio) => onUpdate({ mixRatio })} />
       </div>
       <div className="labelled">
