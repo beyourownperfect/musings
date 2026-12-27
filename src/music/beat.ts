@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LOOP_IDS } from './loops.ts';
 import { BASS_IDS, INSTRUMENT_IDS, KIT_IDS } from './sounds.ts';
 
 /** Drum lanes, in the order the studio shows them. */
@@ -94,6 +95,9 @@ export const BeatSchema = z.object({
   rests: partial(z.array(z.number().int().min(0).max(7)).max(8)).default({}),
   /** Drums drop out for a short fill at the end of every eighth bar. */
   fill: z.boolean().default(true),
+
+  /** A finished recording that plays as the whole beat. Anything else is added on top. */
+  loop: z.enum(LOOP_IDS).nullable().default(null),
 
   /** The "old record" this beat chops up, recorded for this app. */
   record: z.enum(RECORDS).nullable().default(null),

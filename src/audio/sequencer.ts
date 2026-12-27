@@ -8,6 +8,7 @@ import {
   type Beat,
   type Part,
 } from '../music/beat.ts';
+import { LOOP_LEAD_SECONDS, LOOPS, pitchOf } from '../music/loops.ts';
 import type { Mixer } from './mixer.ts';
 import type { SampleBank } from './samples.ts';
 import { playBass, playDrum, playNote } from './voices.ts';
@@ -17,6 +18,7 @@ export type MutedParts = Partial<Record<Part, boolean>>;
 
 /** Loudness of each step level: silent, soft, normal, loud, double roll, triple roll. */
 const LEVEL_GAIN = [0, 0.34, 0.72, 1, 0.72, 0.72];
+const LOOP_FADE_SECONDS = 0.004;
 const FILL_LEVELS = [0.4, 0.55, 0.8];
 
 export const stepSeconds = (bpm: number): number => 15 / bpm;
@@ -43,6 +45,8 @@ export function playStep(studio: Studio, beat: Beat, n: number, start: number, e
 
   moveControls(studio.mixer, beat, position);
   if (!off('drums')) playDrums(studio, beat, position, off);
+  // The band cannot leave a loop's record out, because its drums are in there too.
+  if (beat.loop && !isMuted(beat, 'record')) playLoop(studio, beat, n, position);
   if (beat.record && !off('record')) playRecord(studio, beat, position);
   if (!off('chords')) playChords(studio, beat, position);
   if (!off('bass')) playBassPart(studio, beat, position);
@@ -122,6 +126,32 @@ function playRecord({ ctx, mixer, bank }: Studio, beat: Beat, { start, step, bar
   source.stop(start + quarter + 0.01);
 }
 
+/**
+ * Plays the loop one quarter note at a time, so a new speed is heard at once.
+ * Each piece fades in just before its beat while the last one fades out, so the drum hits stay whole.
+ */
+function playLoop({ ctx, mixer, bank }: Studio, beat: Beat, n: number, { start, step }: Position): void {
+  const buffer = beat.loop && bank.get(`loop_${beat.loop}`);
+  if (!beat.loop || !buffer || step % 4 !== 0) return;
+  const { bpm, bars } = LOOPS[beat.loop];
+  const rate = beat.bpm / bpm;
+  const quarter = 60 / beat.bpm;
+  const offset = LOOP_LEAD_SECONDS + ((n % (bars * STEPS_PER_BAR)) / 4) * (60 / bpm);
+  const level = beat.recordGain * volumeOf(beat, 'record');
+  const from = Math.max(ctx.currentTime, start - LOOP_FADE_SECONDS);
+  const source = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  gain.gain.setValueAtTime(0, from);
+  gain.gain.linearRampToValueAtTime(level, start);
+  gain.gain.setValueAtTime(level, start + quarter - LOOP_FADE_SECONDS);
+  gain.gain.linearRampToValueAtTime(0, start + quarter);
+  source.connect(gain).connect(mixer.record);
+  source.start(from, offset - (start - from) * rate);
+  source.stop(start + quarter + 0.01);
+}
+
 function playChords({ ctx, mixer, bank }: Studio, beat: Beat, { six, time, step, bar }: Position): void {
   const chord = beat.chords?.[bar % 4];
   if (!chord) return;
@@ -130,7 +160,7 @@ function playChords({ ctx, mixer, bank }: Studio, beat: Beat, { six, time, step,
     chord.notes.forEach((midi, i) => {
       playNote(ctx, mixer.chords, bank, {
         instrument: beat.chordInstrument,
-        midi: midi + beat.shift,
+        midi: midi + pitchOf(beat),
         time: time + i * beat.strum,
         loudness: (hit === 0 ? 0.72 : 0.55) * volumeOf(beat, 'chords'),
         duration: length * six,
@@ -189,7 +219,7 @@ function playTune({ ctx, mixer, bank }: Studio, beat: Beat, { six, time, step, b
     if (atBar !== bar % 4 || atStep !== step) continue;
     playNote(ctx, mixer.live, bank, {
       instrument: beat.tune.instrument,
-      midi,
+      midi: midi + (beat.loop ? pitchOf(beat) : 0),
       time,
       loudness: 0.75 * volumeOf(beat, 'tune'),
       duration: length * six,

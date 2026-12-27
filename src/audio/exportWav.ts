@@ -1,4 +1,5 @@
 import { STEPS_PER_BAR, type Beat } from '../music/beat.ts';
+import { LOOPS } from '../music/loops.ts';
 import { createMixer } from './mixer.ts';
 import type { SampleBank } from './samples.ts';
 import { playStep, stepSeconds } from './sequencer.ts';
@@ -8,7 +9,8 @@ const SAMPLE_RATE = 44100;
 const TAIL_SECONDS = 1.6;
 
 /** Renders a beat to a 16-bit stereo WAV, faster than real time. */
-export async function exportBeatToWav(beat: Beat, bank: SampleBank, bars = 16): Promise<Blob> {
+export async function exportBeatToWav(beat: Beat, bank: SampleBank): Promise<Blob> {
+  const bars = beat.loop ? LOOPS[beat.loop].bars : 16;
   const six = stepSeconds(beat.bpm);
   const steps = bars * STEPS_PER_BAR;
   const ctx = new OfflineAudioContext(2, Math.ceil((steps * six + TAIL_SECONDS) * SAMPLE_RATE), SAMPLE_RATE);

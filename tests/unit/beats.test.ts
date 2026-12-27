@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PATTERN_STEPS, stepLevel, withStep } from '../../src/music/beat.ts';
+import { speedRange } from '../../src/music/loops.ts';
+import { practiceBeat } from '../../src/music/practice.ts';
 import { READY_BEATS } from '../../src/music/readyBeats.ts';
 import { beatFromHash, beatToHash } from '../../src/music/shareLink.ts';
 import { chordsInKey, guitarShape, GUITAR_STRINGS, isMinorKind, keyOf, noteName, pitchClass } from '../../src/music/theory.ts';
@@ -25,8 +27,32 @@ describe('ready beats', () => {
     }
   });
 
-  it('no two use the same drum pattern', () => {
-    expect(new Set(READY_BEATS.map((b) => JSON.stringify(b.drums))).size).toBe(READY_BEATS.length);
+  it('no two sound the same', () => {
+    expect(new Set(READY_BEATS.map((b) => JSON.stringify([b.loop, b.drums]))).size).toBe(READY_BEATS.length);
+  });
+});
+
+describe('loops', () => {
+  const at = (bpm: number) => ({ ...READY_BEATS.find((b) => b.loop === 'influence')!, bpm });
+
+  it('move to the next key when they are sped up like a record', () => {
+    expect(keyOf(at(90)).name).toBe('A minor');
+    expect(keyOf(at(95)).name).toBe('B♭ minor');
+    expect(keyOf(at(80)).name).toBe('G minor');
+  });
+
+  it('start at a speed they can play', () => {
+    for (const beat of READY_BEATS) {
+      const [min, max] = speedRange(beat);
+      expect(beat.bpm).toBeGreaterThanOrEqual(min);
+      expect(beat.bpm).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it('give way to plain drums when you practise in another key', () => {
+    const band = practiceBeat(at(90), { root: 0, minor: false, progression: 0 });
+    expect(band.loop).toBeNull();
+    expect(band.drums.kick).toMatch(/[1-5]/);
   });
 });
 
@@ -75,7 +101,7 @@ describe('keys and chords', () => {
   });
 
   it('spells flat keys with flats', () => {
-    const key = keyOf({ root: 5, mode: 'dorian', shift: 0 });
+    const key = keyOf({ root: 5, mode: 'dorian', shift: 0, loop: null, bpm: 90 });
     expect(key.usesFlats).toBe(true);
     expect(noteName(10, key.usesFlats)).toBe('B♭');
   });

@@ -8,6 +8,17 @@ export interface PracticeKey {
   progression: number;
 }
 
+/** Stands in for the drums of a loop, which cannot be split from its melody. */
+const PLAIN_DRUMS: Beat['drums'] = {
+  kick: '30000000003000003000000200300000',
+  snare: '00003000000030000000300000003000',
+  hat: '20102010201020102010201020102010',
+  openHat: '',
+  clap: '',
+  percHigh: '',
+  percLow: '',
+};
+
 /** Keeps a beat's drums and gives it a simple guitar and bass in the key you want to practise. */
 export function practiceBeat(beat: Beat, { root, minor, progression }: PracticeKey): Beat {
   const mode = minor ? 'minor' : 'major';
@@ -16,6 +27,8 @@ export function practiceBeat(beat: Beat, { root, minor, progression }: PracticeK
   const chords = chordsInKey(root, minor);
   return {
     ...beat,
+    drums: beat.loop ? PLAIN_DRUMS : beat.drums,
+    loop: null,
     record: null,
     bassLine: [],
     lead: [],

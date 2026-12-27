@@ -2,10 +2,8 @@ import { useRef, type ReactNode } from 'react';
 import { usePlayer, usePlayerState } from '../state/hooks.ts';
 import { Button } from './controls.tsx';
 
-const SLOWEST = 60;
-
 /** Works out the speed from the gaps between taps. */
-function useTapTempo(onBpm: (bpm: number) => void, max: number): () => void {
+function useTapTempo(onBpm: (bpm: number) => void, [min, max]: readonly [number, number]): () => void {
   const taps = useRef<number[]>([]);
   return () => {
     const now = performance.now();
@@ -14,7 +12,7 @@ function useTapTempo(onBpm: (bpm: number) => void, max: number): () => void {
     taps.current = [...taps.current, now].slice(-6);
     if (taps.current.length < 3) return;
     const average = (now - taps.current[0]!) / (taps.current.length - 1);
-    onBpm(Math.round(Math.min(max, Math.max(SLOWEST, 60_000 / average))));
+    onBpm(Math.round(Math.min(max, Math.max(min, 60_000 / average))));
   };
 }
 
@@ -22,13 +20,14 @@ interface PlayerBarProps {
   /** What is playing, usually with a way to change it. */
   children: ReactNode;
   bpm: number;
-  maxBpm: number;
+  /** Slowest and fastest speed. */
+  speeds: [min: number, max: number];
   onBpm: (bpm: number) => void;
   onOpenStudio: (() => void) | null;
 }
 
-export function PlayerBar({ children, bpm, maxBpm, onBpm, onOpenStudio }: PlayerBarProps) {
-  const tap = useTapTempo(onBpm, maxBpm);
+export function PlayerBar({ children, bpm, speeds, onBpm, onOpenStudio }: PlayerBarProps) {
+  const tap = useTapTempo(onBpm, speeds);
   return (
     <footer aria-label="Player" className="player-bar">
       <PlayButton play="Play" pause="Pause" />
@@ -43,8 +42,8 @@ export function PlayerBar({ children, bpm, maxBpm, onBpm, onOpenStudio }: Player
         <input
           type="range"
           aria-label="Speed"
-          min={SLOWEST}
-          max={maxBpm}
+          min={speeds[0]}
+          max={speeds[1]}
           value={bpm}
           onChange={(e) => onBpm(Number(e.target.value))}
         />

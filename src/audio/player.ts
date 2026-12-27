@@ -1,4 +1,5 @@
 import type { Beat, Lane } from '../music/beat.ts';
+import type { LoopId } from '../music/loops.ts';
 import type { InstrumentId, KitId } from '../music/sounds.ts';
 import { INSTRUMENTS } from '../music/sounds.ts';
 import { GUITAR_STRINGS, type GuitarShape } from '../music/theory.ts';
@@ -66,6 +67,9 @@ export class Player {
   private readonly bank: SampleBank = new Map();
   private core: Promise<void> | null = null;
   private instruments: Promise<void> | null = null;
+  private readonly loops = new Map<LoopId, Promise<void>>();
+  /** The last beat that was scheduled. It carries on while the next one's loop is fetched. */
+  private sounding: Beat | null = null;
 
   private timer: number | undefined;
   private clickTimer: number | undefined;
@@ -141,6 +145,48 @@ export class Player {
     return this.instruments;
   }
 
+  /** Fetches a beat's loop. Only two are kept, because a decoded loop is large for a phone. */
+  private async loadLoop({ loop }: Beat): Promise<boolean> {
+    if (!loop || this.bank.has(`loop_${loop}`)) return true;
+    const { ctx } = this.openAudio();
+    let loading = this.loops.get(loop);
+    if (!loading) {
+      this.update({ loading: true, error: null });
+      loading = loadPack(ctx, this.bank, `./sounds/loops/${loop}.json`);
+      this.loops.set(loop, loading);
+    }
+    try {
+      await loading;
+      for (const old of this.loops.keys()) {
+        if (old === loop || old === this.sounding?.loop || old === this.getBeat?.().loop) continue;
+        this.loops.delete(old);
+        this.bank.delete(`loop_${old}`);
+      }
+      this.update({ loading: false });
+      return true;
+    } catch {
+      this.loops.delete(loop);
+      this.update({ loading: false, error: 'That beat could not load. Check your connection and try again.' });
+      return false;
+    }
+  }
+
+  /** The chosen beat, or the one before it until the chosen one's loop has arrived. */
+  private beatToPlay(run: number): Beat | null {
+    const wanted = this.getBeat?.();
+    if (!wanted) return null;
+    if (wanted.loop && !this.bank.has(`loop_${wanted.loop}`)) {
+      if (!this.loops.has(wanted.loop)) {
+        void this.loadLoop(wanted).then((ok) => {
+          if (!ok && run === this.run) this.stop();
+        });
+      }
+      return this.sounding;
+    }
+    this.sounding = wanted;
+    return wanted;
+  }
+
   /** Opens audio and fetches the instruments. Call it from a tap or key press. */
   async prepareInstruments(): Promise<boolean> {
     if (this.snapshot.instrumentsReady) {
@@ -167,12 +213,14 @@ export class Player {
       await this.playTrack(run);
       return;
     }
-    const ready = await this.loadCore();
+    const beat = this.getBeat?.();
+    const ready = (await this.loadCore()) && (!beat || (await this.loadLoop(beat)));
     if (run !== this.run) return;
     if (!ready || !this.ctx) {
       this.update({ playing: false });
       return;
     }
+    this.sounding = null;
     this.nextStep = 0;
     this.nextTime = this.ctx.currentTime + 0.08;
     this.timer = window.setInterval(() => this.schedule(run), TICK_MS);
@@ -201,7 +249,8 @@ export class Player {
     // After the tab has been asleep, carry on from now instead of rushing through missed steps.
     if (this.nextTime < ctx.currentTime - 0.3) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + LOOKAHEAD_SECONDS) {
-      const beat = this.getBeat();
+      const beat = this.beatToPlay(run);
+      if (!beat) return;
       const event = { n: this.nextStep, time: this.nextTime, beat };
       playStep({ ctx, mixer, bank }, beat, event.n, event.time, this.getMutes());
       if (this.snapshot.metronome && event.n % 4 === 0) this.click((event.n / 4) % 4, event.time);
@@ -391,9 +440,9 @@ export class Player {
     });
   }
 
-  /** The drum, record and bass sounds, for exporting a beat. */
-  async getSamples(): Promise<SampleBank | null> {
-    const ready = await this.prepareInstruments();
+  /** Every sound a beat needs, for exporting it. */
+  async getSamples(beat: Beat): Promise<SampleBank | null> {
+    const ready = (await this.prepareInstruments()) && (await this.loadLoop(beat));
     return ready ? this.bank : null;
   }
 }

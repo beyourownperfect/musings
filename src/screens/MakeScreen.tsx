@@ -93,7 +93,7 @@ export function MakeScreen({ isPhone, draft, onChange, onCancel, onSave }: MakeS
       {stage.id === 'chords' && (
         <div className="cards">
           {MOODS.map((mood, i) => {
-            const key = keyOf({ root: mood.root, mode: mood.mode, shift: 0 });
+            const key = keyOf({ root: mood.root, mode: mood.mode, shift: 0, loop: null, bpm: draft.bpm });
             const chords = mood.chords.map((c) => noteName(c.root, key.usesFlats) + c.kind).join('  ');
             return (
               <Choice

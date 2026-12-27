@@ -49,11 +49,13 @@ interface FreestyleScreenProps {
   /** Changes the beat. The laptop has it in the player at the bottom. */
   switcher: ReactNode;
   bpm: number;
+  /** Slowest and fastest speed of the beat. */
+  speeds: [min: number, max: number];
   onBpm: (bpm: number) => void;
   onToast: (message: string) => void;
 }
 
-export function FreestyleScreen({ isPhone, switcher, bpm, onBpm, onToast }: FreestyleScreenProps) {
+export function FreestyleScreen({ isPhone, switcher, bpm, speeds, onBpm, onToast }: FreestyleScreenProps) {
   const [prefs, setPrefs] = useState<FreestylePrefs>(loadFreestylePrefs);
   const [customWords, setCustomWords] = useState<RhymeWord[]>(loadCustomWords);
   const [skipped, setSkipped] = useState(0);
@@ -99,7 +101,7 @@ export function FreestyleScreen({ isPhone, switcher, bpm, onBpm, onToast }: Free
 
   const shared = { practice, onPractice: setPractice, prefs, deck, skipped, update, toggleType, onNewWord: newWord };
   return isPhone ? (
-    <PhoneRap {...shared} switcher={switcher} bpm={bpm} onBpm={onBpm} />
+    <PhoneRap {...shared} switcher={switcher} bpm={bpm} speeds={speeds} onBpm={onBpm} />
   ) : (
     <LaptopRap {...shared} customWords={customWords} onWords={changeWords} onToast={onToast} />
   );
@@ -135,11 +137,13 @@ function useSetupTurn(prefs: FreestylePrefs) {
 interface PhoneRapProps extends RapProps {
   switcher: ReactNode;
   bpm: number;
+  /** Slowest and fastest speed of the beat. */
+  speeds: [min: number, max: number];
   onBpm: (bpm: number) => void;
 }
 
 function PhoneRap(props: PhoneRapProps) {
-  const { practice, onPractice, prefs, deck, skipped, update, toggleType, switcher, bpm, onBpm, onNewWord } = props;
+  const { practice, onPractice, prefs, deck, skipped, update, toggleType, switcher, bpm, speeds, onBpm, onNewWord } = props;
   const [showOptions, setShowOptions] = useState(false);
 
   return (
@@ -172,7 +176,7 @@ function PhoneRap(props: PhoneRapProps) {
             </>
           )}
           <PlayersField players={prefs.players} onChange={(players) => update({ players })} />
-          <Slider label={`Speed: ${bpm} BPM`} min={60} max={100} value={bpm} onChange={onBpm} />
+          <Slider label={`Speed: ${bpm} BPM`} min={speeds[0]} max={speeds[1]} value={bpm} onChange={onBpm} />
         </div>
       ) : (
         <>

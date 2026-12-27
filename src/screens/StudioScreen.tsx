@@ -11,6 +11,7 @@ import {
   type Part,
 } from '../music/beat.ts';
 import { BASS_IDS, BASSES, INSTRUMENT_IDS, INSTRUMENTS, KIT_IDS, KITS } from '../music/sounds.ts';
+import { keyShiftOf } from '../music/loops.ts';
 import { keyOf, noteName, pitchClass } from '../music/theory.ts';
 import { MOODS, tuneFor } from '../music/tutorial.ts';
 import { useBars, useIsPlaying, usePlayer, useStep } from '../state/hooks.ts';
@@ -43,9 +44,9 @@ const RHYTHMS: ReadonlyArray<{ name: string; hits: Beat['chordRhythm'] }> = [
 ];
 
 const RECORD_TONES = [
-  { name: 'The sample, clear', tone: 0 },
-  { name: 'The sample, warm', tone: 0.35 },
-  { name: 'The sample, dark', tone: 0.7 },
+  { name: 'Clear', tone: 0 },
+  { name: 'Warm', tone: 0.35 },
+  { name: 'Dark', tone: 0.7 },
 ];
 
 type KnobKey = 'swing' | 'loose' | 'room' | 'echo' | 'muffle' | 'vinyl';
@@ -72,6 +73,7 @@ interface StudioScreenProps {
 }
 
 export function StudioScreen({ beat, canUndo, onEdit, onUndo, onSaveCopy, onRap, onShare, onDownload }: StudioScreenProps) {
+  const hasDrums = LANES.some((lane) => /[1-5]/.test(beat.drums[lane]));
   return (
     <>
       <div className="row">
@@ -79,7 +81,7 @@ export function StudioScreen({ beat, canUndo, onEdit, onUndo, onSaveCopy, onRap,
         <Button size="small" disabled={!canUndo} onClick={onUndo}>
           Undo
         </Button>
-        <Button size="small" onClick={() => onEdit(varyDrums)}>
+        <Button size="small" disabled={!hasDrums} onClick={() => onEdit(varyDrums)}>
           Vary
         </Button>
         <Button size="small" onClick={() => onSaveCopy({ ...beat, name: mixName(beat.name) })}>
@@ -175,6 +177,7 @@ function DrumPanel({ beat, onEdit }: { beat: Beat; onEdit: Edit }) {
         />
         <Pills label="What a tap adds" options={TAP_ADDS} isOn={(value) => value === adds} onPick={setAdds} />
       </div>
+      {beat.loop && <p>The drums of this beat are part of the track. Hits you add here play on top of them.</p>}
       <div className="drum-grid">
         <Playhead bar={bar} />
         {LANES.map((lane) => (
@@ -247,10 +250,10 @@ function stripsFor(beat: Beat): Strip[] {
       choose: (i) => (b) => ({ ...b, kit: KIT_IDS[i]! }),
     },
   ];
-  if (beat.record) {
+  if (beat.record || beat.loop) {
     strips.push({
       part: 'record',
-      name: 'Record',
+      name: beat.loop ? 'Track' : 'Record',
       sounds: RECORD_TONES.map((t) => t.name),
       at: Math.min(RECORD_TONES.length - 1, Math.round(beat.recordTone / 0.35)),
       choose: (i) => (b) => ({ ...b, recordTone: RECORD_TONES[i]!.tone }),
@@ -265,13 +268,15 @@ function stripsFor(beat: Beat): Strip[] {
       choose: (i) => (b) => ({ ...b, chordInstrument: INSTRUMENT_IDS[i]! }),
     });
   }
-  strips.push({
-    part: 'bass',
-    name: 'Bass',
-    sounds: BASS_IDS.map((id) => BASSES[id].name),
-    at: BASS_IDS.indexOf(beat.bass),
-    choose: (i) => (b) => ({ ...b, bass: BASS_IDS[i]!, bassGain: BASSES[BASS_IDS[i]!].gain }),
-  });
+  if (!beat.loop) {
+    strips.push({
+      part: 'bass',
+      name: 'Bass',
+      sounds: BASS_IDS.map((id) => BASSES[id].name),
+      at: BASS_IDS.indexOf(beat.bass),
+      choose: (i) => (b) => ({ ...b, bass: BASS_IDS[i]!, bassGain: BASSES[BASS_IDS[i]!].gain }),
+    });
+  }
   if (beat.lead.length > 0) {
     strips.push({
       part: 'lead',
@@ -297,7 +302,7 @@ function BandPanel({ beat, onEdit }: { beat: Beat; onEdit: Edit }) {
   const strips = useMemo(() => stripsFor(beat), [beat]);
   const key = keyOf(beat);
   const chordNames =
-    beat.chords?.map((c) => noteName(pitchClass(c.root + beat.shift), key.usesFlats) + c.kind).join('  ') ?? 'None yet';
+    beat.chords?.map((c) => noteName(pitchClass(c.root + keyShiftOf(beat)), key.usesFlats) + c.kind).join('  ') ?? 'None yet';
   const rhythm = RHYTHMS.findIndex((r) => JSON.stringify(r.hits) === JSON.stringify(beat.chordRhythm));
   const mood = MOODS.findIndex((m) => JSON.stringify(m.chords) === JSON.stringify(beat.chords));
 
@@ -350,17 +355,22 @@ function BandPanel({ beat, onEdit }: { beat: Beat; onEdit: Edit }) {
         <span>
           Key <b>{key.name}</b>
         </span>
-        <Button size="small" disabled={beat.shift <= -5} onClick={() => onEdit((b) => ({ ...b, shift: b.shift - 1 }))}>
-          Lower
-        </Button>
-        <Button size="small" disabled={beat.shift >= 6} onClick={() => onEdit((b) => ({ ...b, shift: b.shift + 1 }))}>
-          Higher
-        </Button>
+        {/* A loop changes key only with its speed. */}
+        {!beat.loop && (
+          <>
+            <Button size="small" disabled={beat.shift <= -5} onClick={() => onEdit((b) => ({ ...b, shift: b.shift - 1 }))}>
+              Lower
+            </Button>
+            <Button size="small" disabled={beat.shift >= 6} onClick={() => onEdit((b) => ({ ...b, shift: b.shift + 1 }))}>
+              Higher
+            </Button>
+          </>
+        )}
         <span>
           Chords <b>{chordNames}</b>
         </span>
-        {/* A record already has its chords in it, so they cannot be swapped. */}
-        {!beat.record && (
+        {/* A record or a loop already has its chords in it, so they cannot be swapped. */}
+        {!beat.record && !beat.loop && (
           <>
             <Button size="small" onClick={nextChords}>
               Other chords

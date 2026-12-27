@@ -3,6 +3,7 @@ import { connectMidi, midiSupported } from '../audio/midi.ts';
 import type { MutedParts } from '../audio/sequencer.ts';
 import type { Voice } from '../audio/voices.ts';
 import { STEPS_PER_BAR, type Beat, type Chord } from '../music/beat.ts';
+import { keyShiftOf, speedRange } from '../music/loops.ts';
 import { PROGRESSIONS, chordsInKey, CHORD_KIND_NAMES, guitarShape, isMinorKind, keyOf, noteName, pitchClass, safeNotes, transposeChord } from '../music/theory.ts';
 import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/sounds.ts';
 import { MOODS } from '../music/tutorial.ts';
@@ -93,15 +94,24 @@ export function KeysScreen(props: KeysScreenProps) {
   const [waiting, setWaiting] = useState(false);
 
   const key = keyOf(beat);
-  const bandChords = (beat.chords ?? MOODS[0]!.chords).map((c) => transposeChord(c, beat.shift));
-  const chords = settings.followBeat ? bandChords : chordsInKey(settings.root, settings.minor);
+  const bandChords = (beat.chords ?? MOODS[0]!.chords).map((c) => transposeChord(c, keyShiftOf(beat)));
+  const isSame = (a: Chord, b: Chord): boolean => a.root === b.root && a.kind === b.kind;
+  // One card for each chord, even when the beat comes back to it.
+  const beatChords = bandChords.filter((chord, i) => bandChords.findIndex((c) => isSame(c, chord)) === i);
+  const chords = settings.followBeat ? beatChords : chordsInKey(settings.root, settings.minor);
   const nowChord = playing ? bandChords[bars % 4]! : null;
   const shapeOf = (chord: Chord) => guitarShape(chord.root, isMinorKind(chord.kind));
   const selected = chords[Math.min(lastChord, chords.length - 1)]!;
   const melodyInstrument = settings.instrument;
 
   const recorder = useTuneRecorder(player, (notes) => {
-    if (notes.length > 0) onTune({ instrument: melodyInstrument, notes });
+    if (notes.length === 0) return;
+    // Over a loop the tune is kept in the loop's written key, so it follows the loop when its speed changes.
+    const moved = original.loop ? keyShiftOf(original) : 0;
+    onTune({
+      instrument: melodyInstrument,
+      notes: notes.map(([bar, step, midi, length]) => [bar, step, midi - moved, length]),
+    });
   });
   const isRecording = recorder.state.status !== 'off';
   useEffect(() => onRecording(isRecording), [isRecording, onRecording]);
@@ -219,7 +229,7 @@ export function KeysScreen(props: KeysScreenProps) {
         const { settings: s, chordNotes: notesOf, shapeOf: shape } = accompany.current;
         const source = playingBeat.chords?.[Math.floor(n / STEPS_PER_BAR) % 4];
         if (!s.playForMe || s.mode === 'melody' || !source) return;
-        const chord = transposeChord(source, playingBeat.shift);
+        const chord = transposeChord(source, keyShiftOf(playingBeat));
         const step = n % STEPS_PER_BAR;
         const direction = STRUM_PATTERN[step];
         if (s.mode === 'guitar') {
@@ -247,7 +257,7 @@ export function KeysScreen(props: KeysScreenProps) {
 
   // ---------- pieces shared by the phone and the laptop ----------
   const chordCards = chords.map((chord, i) => {
-    const isNow = nowChord !== null && nowChord.root === chord.root && nowChord.kind === chord.kind;
+    const isNow = nowChord !== null && isSame(nowChord, chord);
     const name = noteName(chord.root, key.usesFlats);
     const minor = isMinorKind(chord.kind);
     const isGuitar = settings.mode === 'guitar';
@@ -314,7 +324,7 @@ export function KeysScreen(props: KeysScreenProps) {
   );
   const loadingNote = waiting && !ready && !error ? <p role="status">Loading the instruments. One moment.</p> : null;
 
-  const metronome = <Metronome beatBpm={beat.bpm} onBeatBpm={props.onBpm} />;
+  const metronome = <Metronome beatBpm={beat.bpm} beatRange={speedRange(original)} onBeatBpm={props.onBpm} />;
 
   if (isPhone) {
     return (
@@ -462,14 +472,20 @@ function teach({ mode, followBeat }: KeysSettings): string {
     : 'Major chords sound bright, minor chords sound sad. Tap one of each and listen.';
 }
 
+interface MetronomeProps {
+  beatBpm: number;
+  beatRange: [min: number, max: number];
+  onBeatBpm: (bpm: number) => void;
+}
+
 /** Alone it has its own, wider speed range. With the band playing, it changes the speed of the beat. */
-function Metronome({ beatBpm, onBeatBpm }: { beatBpm: number; onBeatBpm: (bpm: number) => void }) {
+function Metronome({ beatBpm, beatRange, onBeatBpm }: MetronomeProps) {
   const player = usePlayer();
   const playing = useIsPlaying();
   const on = usePlayerState((s) => s.metronome);
   const click = usePlayerState((s) => s.click);
   const ownBpm = usePlayerState((s) => s.metronomeBpm);
-  const [min, max] = playing ? [60, 100] : [40, 200];
+  const [min, max] = playing ? beatRange : [40, 200];
   const bpm = playing ? beatBpm : (ownBpm ?? beatBpm);
   const setBpm = (next: number): void => {
     const safe = Math.min(max, Math.max(min, next));

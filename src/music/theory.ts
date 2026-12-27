@@ -1,3 +1,4 @@
+import { keyShiftOf } from './loops.ts';
 import type { Beat, Chord, ChordKind, Mode } from './beat.ts';
 
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -39,8 +40,8 @@ export interface Key {
   name: string;
 }
 
-export function keyOf(beat: Pick<Beat, 'root' | 'mode' | 'shift'>): Key {
-  const root = pitchClass(beat.root + beat.shift);
+export function keyOf(beat: Pick<Beat, 'root' | 'mode' | 'shift' | 'loop' | 'bpm'>): Key {
+  const root = pitchClass(beat.root + keyShiftOf(beat));
   const { mode } = beat;
   const isMajor = mode === 'major' || mode === 'hijaz';
   const usesFlats =
@@ -72,17 +73,27 @@ export function safeNotes({ root, mode, isMajor }: Key): number[] {
 const MAJOR_CHORDS: ReadonlyArray<readonly [number, ChordKind]> = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm']];
 const MINOR_CHORDS: ReadonlyArray<readonly [number, ChordKind]> = [[0, 'm'], [3, ''], [5, 'm'], [7, 'm'], [8, ''], [10, '']];
 
-/** The six everyday chords of a key, voiced close together around middle C. */
-export function chordsInKey(root: number, minor: boolean): Chord[] {
-  return (minor ? MINOR_CHORDS : MAJOR_CHORDS).map(([degree, kind]) => {
-    const chordRoot = pitchClass(root + degree);
-    const third = kind === 'm' ? 3 : 4;
-    const notes = [0, third, 7]
-      .map((interval) => 55 + pitchClass(chordRoot + interval - 55))
-      .sort((a, b) => a - b);
-    return { root: chordRoot, kind, notes, bass: chordRoot < 10 ? 36 + chordRoot : 24 + chordRoot };
-  });
+const CHORD_INTERVALS: Record<ChordKind, readonly number[]> = {
+  '': [0, 4, 7],
+  m: [0, 3, 7],
+  '7': [0, 4, 7, 10],
+  '13': [4, 9, 10, 2],
+  add9: [0, 4, 7, 2],
+  m7: [0, 3, 7, 10],
+  m9: [3, 7, 10, 2],
+  maj7: [0, 4, 7, 11],
+  maj9: [4, 7, 11, 2],
+};
+
+/** A chord with its notes close together around middle C. */
+export function voiceChord(root: number, kind: ChordKind): Chord {
+  const notes = CHORD_INTERVALS[kind].map((interval) => 55 + pitchClass(root + interval - 55)).sort((a, b) => a - b);
+  return { root, kind, notes, bass: root < 10 ? 36 + root : 24 + root };
 }
+
+/** The six everyday chords of a key. */
+export const chordsInKey = (root: number, minor: boolean): Chord[] =>
+  (minor ? MINOR_CHORDS : MAJOR_CHORDS).map(([degree, kind]) => voiceChord(pitchClass(root + degree), kind));
 
 /** Four-bar chord orders, as positions in chordsInKey. */
 export const PROGRESSIONS: Record<'major' | 'minor', ReadonlyArray<readonly [number, number, number, number]>> = {

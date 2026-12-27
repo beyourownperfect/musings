@@ -3,6 +3,7 @@ import { exportBeatToWav } from './audio/exportWav.ts';
 import { Player, type OwnTrack } from './audio/player.ts';
 import type { MutedParts } from './audio/sequencer.ts';
 import type { Beat } from './music/beat.ts';
+import { speedRange } from './music/loops.ts';
 import { practiceBeat } from './music/practice.ts';
 import { READY_BEATS } from './music/readyBeats.ts';
 import { beatFromHash, beatToHash } from './music/shareLink.ts';
@@ -152,7 +153,7 @@ export function App() {
     if (IS_CLAUDE_PREVIEW) return showToast(PREVIEW_NOTE);
     showToast('Making the WAV file. This takes a few seconds.');
     try {
-      const samples = await player.getSamples();
+      const samples = await player.getSamples(selected);
       if (!samples) throw new Error('Sounds are not loaded');
       const name = selected.name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-');
       saveFile(`${name}-${selected.bpm}bpm.wav`, await exportBeatToWav(selected, samples));
@@ -194,6 +195,7 @@ export function App() {
     else dispatch({ type: 'setBpm', bpm });
   };
   const bpm = track?.bpm ?? playing.bpm;
+  const speeds: [number, number] = track ? [60, 180] : speedRange(screen === 'make' ? playing : selected);
   const mine = library.mine.map((b) => findBeat(library, b.id));
   const ready = READY_BEATS.map((b) => findBeat(library, b.id));
   const name = track?.name ?? playing.name;
@@ -282,6 +284,7 @@ export function App() {
               isPhone={isPhone}
               switcher={switcher}
               bpm={bpm}
+              speeds={speeds}
               onBpm={setBpm}
               onToast={showToast}
             />
@@ -293,7 +296,7 @@ export function App() {
           <PlayerBar
             bpm={bpm}
             onBpm={setBpm}
-            maxBpm={track ? 180 : 100}
+            speeds={speeds}
             onOpenStudio={screen === 'make' || screen === 'studio' || track ? null : () => go('studio')}
           >
             {/* While you make a beat, the player holds that beat. */}
